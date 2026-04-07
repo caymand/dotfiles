@@ -1,6 +1,16 @@
 (provide 'modes)
+
+;; C#
+(add-hook 'csharp-mode-hook
+  (lambda ()
+    (font-lock-add-keywords 'csharp-mode
+                            '(("\\<var\\>" 0 font-lock-keyword-face t)) t)
+    (setq-local eglot-ignored-server-capabilities '(:inlayHintProvider))))
 ;; Haskell
 ;; TBD
+
+;; rust...
+(require 'rust-mode)
 
 ;; XREF
 (add-hook 'xref-backend-functions #'dumb-jump-xref-activate)
@@ -39,7 +49,8 @@ When done, cd back to original directory"
 	       ;; 	(block-open . 0)
 	       ;; 	(defun-open . 0)
 	       ;; 	(brace-list-open . 0))
-	       (c-hanging-semi&comma-criteria no-newline-semicolon)))
+	       ;; (c-hanging-semi&comma-criteria no-newline-semicolon)
+               ))
 
 (add-hook 'c-mode-common-hook (lambda ()
 				(c-toggle-auto-newline 1)

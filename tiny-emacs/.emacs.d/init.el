@@ -18,9 +18,11 @@
 (setq grep-command "rg --no-heading -nH ")
 (setq grep-find-command "rg --no-heading --hidden ")
 (setq column-number-mode t)
-(if (eq system-type 'gnu/linux)
-    (set-face-attribute 'default nil :font "Iosevka" :height 160)
-  (set-face-attribute 'default nil :font "Iosevka" :height 140))
+(when (or (eq system-type 'gnu/linux) (eq system-type 'darwin))
+  (set-face-attribute 'default nil :font "Iosevka" :height 160))
+
+;; (when (eq system-type 'darwin)
+;;   (set-face-attribute 'default nil :font "Liberation Mono" :height 160))
 (vertico-mode)
 (setq split-width-threshold 160)
 ;; Optionally use the `orderless' completion style.
@@ -30,7 +32,11 @@
   (completion-category-defaults nil)
   (completion-category-overrides '((file (styles partial-completion)))))
 
-;; Absolutelt essential for docview
+(when (eq system-type 'darwin)  
+  (setq backup-directory-alist `(("." . "~/Library/emacs/")))
+  (setq mac-pass-command-to-system nil))
+
+;; Absolutelt essential for docview - need mupdf-tools
 (setq doc-view-mupdf-use-svg (image-type-available-p 'svg))
 
 ;; KEYS
@@ -43,6 +49,14 @@
 (which-key-mode)
 (global-auto-revert-mode)
 
+;; Highlight TODO and NOTE in prog-mode
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (font-lock-add-keywords
+             nil
+             '(("\\<TODO\\>" 0 '(:foreground "red" :weight bold) t)
+               ("\\<NOTE\\>" 0 '(:foreground "green" :weight bold) t)))))
+
 ;; Environment 
 (when (eq system-type 'windows-nt)
   (setenv "PATH" (concat "C:/Program Files/Git/usr/bin;" (getenv "PATH"))))
@@ -52,15 +66,11 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(backup-directory-alist '((".*" . "c:/Users/kak/AppData/Local/Temp")))
- '(custom-enabled-themes nil)
+ '(column-number-mode t)
  '(custom-safe-themes
-   '("6966e2016d70377c234a3f1d7abc3d2d213ca69d4b781dcfab8b4db2d3410111" "0c00bb5cd9f50d1887ec57cc6469ad031ce67b4f028b03cd9f02e39aaa15c14e" "651a94e42ab0bc2a9c1b7ec6368dd13e611584479840956413e1089458a224f8" "1e10b08a48f816adcab5c60cc7bd5a6272d7bf75e40a6fbc19d3baa20b1bd5ad" "f1c8202c772d1de83eda4765fe21429a528a4fb350a28394d3705fe9678ed1f9" "408cd3f51767ac82908b5c987ca8bd2ec76fb67c3478ee9e2b60fc6e6066e635" default))
- '(haskell-process-auto-import-loaded-modules t)
- '(haskell-process-log t)
- '(haskell-process-suggest-remove-import-lines t)
+   '("154f28af035a174faf204951c917839d6ccd36eff0ce3b9dac6645e227c95218" "a7caa1550426925ff8bf2dd166695acdeb575d083a70337d80aa64516dccca17" "252d1b74c5218e66164a77be7deb3156904df758784dcfbf7205978d9f63dfa3" "5b979369d23bbe35fb0ea478d1f3845ad2cc9af257b63194b469b970fdf64437" "25ec1838689d7b01b3289d4a0dea5ddd50585e743fa6b184aaf033a901a61424" "44c767eddd85bffb1abda7a4e3191f5e36e258be440e211522791f9f638ac53e" default))
  '(package-selected-packages
-   '(auctex gnuplot cuda-mode acme-theme go-mode orderless magit dumb-jump ormolu vertico which-key markdown-mode haskell-mode futhark-mode company))
+   '(flycheck-aspell claude-code vterm magit auctex rust-mode which-key vertico orderless company))
  '(tool-bar-mode nil))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

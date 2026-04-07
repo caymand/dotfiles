@@ -3,7 +3,6 @@
 
 (custom-theme-set-faces
  'my-theme
- '(default ((t (:family "Iosevka" :foundry "UKWN" :width normal :height 140 :weight regular :slant normal :underline nil :overline nil :extend nil :strike-through nil :box nil :inverse-video nil :foreground "burlywood3" :background "#161616" :stipple nil :inherit nil))))
  '(cursor ((t (:background "#40FF40"))))
  '(fixed-pitch ((t (:family "Monospace"))))
  '(variable-pitch ((((type w32)) (:foundry "outline" :family "Arial")) (t (:family "Sans Serif"))))
@@ -38,7 +37,7 @@
  '(font-lock-regexp-grouping-backslash ((t (:inherit (bold)))))
  '(font-lock-regexp-grouping-construct ((t (:inherit (bold)))))
  '(font-lock-string-face ((t (:foreground "olive drab"))))
- '(font-lock-type-face ((t (:foreground "sienna"))))
+ '(font-lock-type-face ((t (:foreground "burlywood"))))
  '(font-lock-variable-name-face ((t (:foreground "burlywood3"))))
  '(font-lock-variable-use-face ((t (:inherit (font-lock-variable-name-face)))))
  '(font-lock-warning-face ((t (:inherit (error)))))
@@ -58,6 +57,7 @@
  '(lazy-highlight ((((class color) (min-colors 88) (background light)) (:distant-foreground "black" :background "paleturquoise")) (((class color) (min-colors 88) (background dark)) (:distant-foreground "white" :background "paleturquoise4")) (((class color) (min-colors 16)) (:distant-foreground "white" :background "turquoise3")) (((class color) (min-colors 8)) (:distant-foreground "white" :background "turquoise3")) (t (:underline (:color foreground-color :style line :position nil)))))
  '(match ((((class color) (min-colors 88) (background light)) (:background "khaki1")) (((class color) (min-colors 88) (background dark)) (:background "RoyalBlue3")) (((class color) (min-colors 8) (background light)) (:foreground "black" :background "yellow")) (((class color) (min-colors 8) (background dark)) (:foreground "white" :background "blue")) (((type tty) (class mono)) (:inverse-video t)) (t (:background "gray"))))
  '(next-error ((t (:inherit (region)))))
- '(query-replace ((t (:inherit (isearch))))))
+ '(query-replace ((t (:inherit (isearch)))))
+ '(default ((t (:inherit nil :extend nil :stipple nil :background "#161616" :foreground "burlywood3" :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :width normal :foundry "UKWN")))))
 
 (provide-theme 'my-theme)
