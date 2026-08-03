@@ -62,7 +62,8 @@
 ;; TBD
 
 ;; rust...
-(require 'rust-mode)
+;; rust-mode is declared with `:ensure t' in init.el; requiring it here would
+;; error on a fresh machine, since modes.el loads before packages are installed.
 
 
 ;; C/C++/CUDA

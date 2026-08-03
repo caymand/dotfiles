@@ -4,7 +4,81 @@
 ;; and `package-pinned-packages`. Most users will not need or want to do this.
 ;;(add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
 (package-initialize)
-(global-company-mode t)
+
+;; Needed on a fresh machine so the `:ensure t' declarations below can install.
+(unless package-archive-contents
+  (package-refresh-contents))
+
+;; PACKAGES
+;; Every package this config needs is declared here with `:ensure t', so a
+;; fresh checkout installs everything on first launch.  Don't rely on
+;; `package-selected-packages' for this — Custom rewrites it per-machine.
+;; which-key is not listed: it ships with Emacs 30.
+
+(use-package company
+  :ensure t
+  :init (global-company-mode t))
+
+(use-package vertico
+  :ensure t
+  :init (vertico-mode))
+
+;; Optionally use the `orderless' completion style.
+(use-package orderless
+  :ensure t
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-defaults nil)
+  (completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package consult
+  :ensure t
+  :bind (:map project-prefix-map
+              ("g" . consult-ripgrep)
+              ("f" . consult-fd))
+  :init
+  (with-eval-after-load 'project
+    (setq project-switch-commands
+          '((consult-fd "Find file" ?f)
+            (consult-ripgrep "Find regexp" ?g)
+            (project-dired "Dired" ?d)
+            (project-vc-dir "VC-Dir" ?v)
+            (project-eshell "Eshell" ?e)))))
+
+(use-package magit
+  :ensure t
+  :defer t)
+
+(use-package vterm
+  :ensure t
+  :defer t)
+
+;; Both used interactively via M-x, not wired into any hook or keymap here.
+;; projectile-mode is deliberately left off — project.el drives the
+;; project-prefix-map bindings above.
+(use-package projectile
+  :ensure t
+  :defer t)
+
+(use-package flycheck
+  :ensure t
+  :defer t)
+
+(use-package rust-mode
+  :ensure t
+  :mode "\\.rs\\'")
+
+(use-package markdown-mode
+  :ensure t
+  :mode ("\\.md\\'" "\\.markdown\\'"))
+
+(use-package nix-mode
+  :ensure t
+  :mode "\\.nix\\'")
+
+(use-package yaml-mode
+  :ensure t
+  :mode ("\\.yml\\'" "\\.yaml\\'"))
 
 (add-to-list 'load-path "~/.emacs.d/elisp/")
 
@@ -26,30 +100,9 @@
 
 ;; (when (eq system-type 'darwin)
 ;;   (set-face-attribute 'default nil :font "Liberation Mono" :height 160))
-(vertico-mode)
 (setq split-width-threshold 160)
-;; Optionally use the `orderless' completion style.
-(use-package orderless
-  :custom
-  (completion-styles '(orderless basic))
-  (completion-category-defaults nil)
-  (completion-category-overrides '((file (styles partial-completion)))))
 
-(use-package consult
-  :ensure t
-  :bind (:map project-prefix-map
-              ("g" . consult-ripgrep)
-              ("f" . consult-fd))
-  :init
-  (with-eval-after-load 'project
-    (setq project-switch-commands
-          '((consult-fd "Find file" ?f)
-            (consult-ripgrep "Find regexp" ?g)
-            (project-dired "Dired" ?d)
-            (project-vc-dir "VC-Dir" ?v)
-            (project-eshell "Eshell" ?e)))))
-
-(when (eq system-type 'darwin)  
+(when (eq system-type 'darwin)
   (setq backup-directory-alist `(("." . "~/Library/emacs/")))
   (setq mac-pass-command-to-system nil))
 
@@ -102,7 +155,6 @@
      "25ec1838689d7b01b3289d4a0dea5ddd50585e743fa6b184aaf033a901a61424"
      "44c767eddd85bffb1abda7a4e3191f5e36e258be440e211522791f9f638ac53e"
      default))
- '(package-selected-packages nil)
  '(tool-bar-mode nil))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
