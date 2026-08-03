@@ -1,19 +1,69 @@
 (provide 'modes)
 
+;; Eglot
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(csharp-mode . ("/home/kmand/.local/bin/omnisharp/OmniSharp" "-lsp"))))
+
 ;; C#
+(defun my/setup-csharp-path ()
+  (let ((dotnet-tools (expand-file-name "~/.dotnet/tools")))
+    (add-to-list 'exec-path dotnet-tools)
+    (setenv "PATH" (concat dotnet-tools path-separator (getenv "PATH")))
+    (setenv "DOTNET_ROOT" (expand-file-name "~/.local/share/mise/dotnet-root"))))
+
+;; Only auto-newline braces for: if/else/while/for bodies (substatement-open),
+;; class/struct/interface definitions, and function/method definitions.
+;; Anything not listed here → no automatic newline around the brace.
+(c-add-style "my-csharp-style"
+             '("bsd"
+               (c-basic-offset . 4)
+               ;; Note: CC Mode's default action for a context NOT in this alist
+               ;; is (before after) — i.e. newlines both sides. So to limit
+               ;; auto-newline to a small set, we must explicitly list everything
+               ;; else with an empty action list to suppress it.
+               (c-hanging-braces-alist
+                ;; auto-newline for:
+                (defun-open before after)
+                (defun-close before after)
+                (class-open before after)
+                (class-close before after)
+                ;; explicitly suppress (empty action = no newlines):
+                (brace-list-open)
+                (brace-list-close)
+                (brace-list-intro)
+                (brace-list-entry)
+                (brace-entry-open)
+                (inline-open)
+                (inline-close)
+                (block-open)
+                (block-close)
+                (substatement-open)
+                (statement-case-open)
+                (statement-cont)
+                (namespace-open)
+                (namespace-close)
+                (arglist-cont-nonempty)
+                (arglist-intro)
+                (arglist-close))
+               (c-offsets-alist
+                (statement-case-intro . +)
+                (case-label . +))))
+
 (add-hook 'csharp-mode-hook
   (lambda ()
     (font-lock-add-keywords 'csharp-mode
                             '(("\\<var\\>" 0 font-lock-keyword-face t)) t)
+    (my/setup-csharp-path)
+    (c-set-style "my-csharp-style")
     (setq-local eglot-ignored-server-capabilities '(:inlayHintProvider))))
+
 ;; Haskell
 ;; TBD
 
 ;; rust...
 (require 'rust-mode)
 
-;; XREF
-(add-hook 'xref-backend-functions #'dumb-jump-xref-activate)
 
 ;; C/C++/CUDA
 

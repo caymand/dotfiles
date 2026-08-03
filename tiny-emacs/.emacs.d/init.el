@@ -18,8 +18,11 @@
 (setq grep-command "rg --no-heading -nH ")
 (setq grep-find-command "rg --no-heading --hidden ")
 (setq column-number-mode t)
-(when (or (eq system-type 'gnu/linux) (eq system-type 'darwin))
+(when (eq system-type 'darwin)
   (set-face-attribute 'default nil :font "Iosevka" :height 160))
+(when (eq system-type 'gnu/linux)
+  (set-face-attribute 'default nil :font "Liberation Mono" :height 110)
+  (tool-bar-mode 0))
 
 ;; (when (eq system-type 'darwin)
 ;;   (set-face-attribute 'default nil :font "Liberation Mono" :height 160))
@@ -32,6 +35,20 @@
   (completion-category-defaults nil)
   (completion-category-overrides '((file (styles partial-completion)))))
 
+(use-package consult
+  :ensure t
+  :bind (:map project-prefix-map
+              ("g" . consult-ripgrep)
+              ("f" . consult-fd))
+  :init
+  (with-eval-after-load 'project
+    (setq project-switch-commands
+          '((consult-fd "Find file" ?f)
+            (consult-ripgrep "Find regexp" ?g)
+            (project-dired "Dired" ?d)
+            (project-vc-dir "VC-Dir" ?v)
+            (project-eshell "Eshell" ?e)))))
+
 (when (eq system-type 'darwin)  
   (setq backup-directory-alist `(("." . "~/Library/emacs/")))
   (setq mac-pass-command-to-system nil))
@@ -39,11 +56,21 @@
 ;; Absolutelt essential for docview - need mupdf-tools
 (setq doc-view-mupdf-use-svg (image-type-available-p 'svg))
 
+(setq backup-directory-alist '(("." . "~/.local/tmp/emacs/")))
+
+(setq confirm-kill-emacs 'yes-or-no-p)
+
+
 ;; KEYS
 (keymap-global-set "C-c c c" 'compile)
 
 ;; Dired
 (setq dired-dwim-target t)
+
+;; Spell checking — use aspell for both ispell and flyspell
+(setq ispell-program-name "aspell")
+(setq ispell-really-aspell t)
+(setq ispell-extra-args '("--sug-mode=ultra"))
 
 ; Modes
 (which-key-mode)
@@ -68,9 +95,14 @@
  ;; If there is more than one, they won't work right.
  '(column-number-mode t)
  '(custom-safe-themes
-   '("154f28af035a174faf204951c917839d6ccd36eff0ce3b9dac6645e227c95218" "a7caa1550426925ff8bf2dd166695acdeb575d083a70337d80aa64516dccca17" "252d1b74c5218e66164a77be7deb3156904df758784dcfbf7205978d9f63dfa3" "5b979369d23bbe35fb0ea478d1f3845ad2cc9af257b63194b469b970fdf64437" "25ec1838689d7b01b3289d4a0dea5ddd50585e743fa6b184aaf033a901a61424" "44c767eddd85bffb1abda7a4e3191f5e36e258be440e211522791f9f638ac53e" default))
- '(package-selected-packages
-   '(flycheck-aspell claude-code vterm magit auctex rust-mode which-key vertico orderless company))
+   '("154f28af035a174faf204951c917839d6ccd36eff0ce3b9dac6645e227c95218"
+     "a7caa1550426925ff8bf2dd166695acdeb575d083a70337d80aa64516dccca17"
+     "252d1b74c5218e66164a77be7deb3156904df758784dcfbf7205978d9f63dfa3"
+     "5b979369d23bbe35fb0ea478d1f3845ad2cc9af257b63194b469b970fdf64437"
+     "25ec1838689d7b01b3289d4a0dea5ddd50585e743fa6b184aaf033a901a61424"
+     "44c767eddd85bffb1abda7a4e3191f5e36e258be440e211522791f9f638ac53e"
+     default))
+ '(package-selected-packages nil)
  '(tool-bar-mode nil))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
