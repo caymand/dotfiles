@@ -1,9 +1,20 @@
 (provide 'modes)
 
 ;; Eglot
+;; csharp-ls (dotnet tool, ~/.dotnet/tools) replaces OmniSharp. Eglot's own
+;; default for csharp-mode is OmniSharp, so the entry has to be added explicitly.
+;; The solution is the one at the project root, named rather than searched for:
+;; left to search, csharp-ls walks every subdirectory, finds one per worktree
+;; under .claude/worktrees, and loads whichever has the most projects.
+(defun my/csharp-ls-contact (_interactive project)
+  (let ((sln (car (directory-files (project-root project) t "\\.slnx?\\'"))))
+    (if sln
+        (list "csharp-ls" "--solution" sln)
+      (list "csharp-ls"))))
+
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
-               '(csharp-mode . ("/home/kmand/.local/bin/omnisharp/OmniSharp" "-lsp"))))
+               '((csharp-mode csharp-ts-mode) . my/csharp-ls-contact)))
 
 ;; C#
 (defun my/setup-csharp-path ()

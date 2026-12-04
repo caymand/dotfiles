@@ -25,3 +25,10 @@
   (set-face-background 'hl-line "Gray15"))
 
 
+
+;; Sets the `name' frame parameter, which overrides `frame-title-format' for
+;; this frame only — handy for telling several Emacs windows apart in the WM.
+(defun my-set-frame-title (title)
+  "Set the current frame's window title to \"Emacs: TITLE\"."
+  (interactive "sTitle: ")
+  (set-frame-parameter nil 'name (concat "Emacs: " title)))

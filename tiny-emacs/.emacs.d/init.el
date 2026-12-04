@@ -33,9 +33,10 @@
 
 (use-package consult
   :ensure t
-  :bind (:map project-prefix-map
-              ("g" . consult-ripgrep)
-              ("f" . consult-fd))
+  :bind (([remap imenu] . consult-imenu)
+         :map project-prefix-map
+         ("g" . consult-ripgrep)
+         ("f" . consult-fd))
   :init
   (with-eval-after-load 'project
     (setq project-switch-commands
@@ -113,6 +114,17 @@
 
 (setq confirm-kill-emacs 'yes-or-no-p)
 
+;; Super+W in Hyprland sends a close request, which lands in
+;; `handle-delete-frame'. That deletes the frame without asking whenever
+;; another frame counts as visible (always true under the daemon), so
+;; ask here instead. `confirm-kill-emacs' is bound to nil so the last
+;; frame doesn't ask twice.
+(defun my/confirm-delete-frame (orig event)
+  (when (y-or-n-p "Luk Emacs-vinduet? ")
+    (let ((confirm-kill-emacs nil))
+      (funcall orig event))))
+(advice-add 'handle-delete-frame :around #'my/confirm-delete-frame)
+
 
 ;; KEYS
 (keymap-global-set "C-c c c" 'compile)
@@ -155,6 +167,10 @@
      "25ec1838689d7b01b3289d4a0dea5ddd50585e743fa6b184aaf033a901a61424"
      "44c767eddd85bffb1abda7a4e3191f5e36e258be440e211522791f9f638ac53e"
      default))
+ '(package-selected-packages
+   '(auto-complete company consult f flycheck magit markdown-mode
+                   nix-mode orderless projectile ripgrep rust-mode
+                   vertico vterm yaml-mode))
  '(tool-bar-mode nil))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
