@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Open btop in a floating, centered ghostty window sized to btop's minimum (80x24 cells)
+# Padding is zeroed because ghostty does not count it in window-width/height
+
+APP_ID="dk.kortbaek.btop-mini"
+
+hyprctl eval "hl.window_rule({ match = { class = \"^$APP_ID\$\" }, float = true, center = true })" >/dev/null 2>&1
+
+exec setsid uwsm-app -- ghostty --class="$APP_ID" --window-width=80 --window-height=24 \
+  --window-padding-x=0 --window-padding-y=0 -e btop
