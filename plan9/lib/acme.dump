@@ -1,0 +1,15 @@
+/Users/kris/plan9/src/cmd/acme
+/mnt/font/LiberationMono/14a/font
+/mnt/font/LiberationMono/14a/font
+  0.0000000  49.9319728
+w win Newcol Kill Putall Dump Exit 
+c          0 New Cut Paste Snarf Sort Zerox Delcol man win rc
+c          1 New Cut Paste Snarf Sort Zerox Delcol 
+e          0           0           0           0   1.9450801 
+         13          52        5592           0           1 /Users/kris/src/dotfiles/-air Del Snarf | Look Send 
+/Users/kris/src/dotfiles/plan9/
+win rc
+f          0          29        6439        6439  39.4164760 
+         29          67       89902           0           0 /Users/kris/src/fileseverywhere/docs/papers/9.txt Del Snarf | Look 
+f          1          25        2199        2199   1.9450801 
+         25          59       11656           0           0 /Users/kris/src/fileseverywhere/README.md Del Snarf | Look 
