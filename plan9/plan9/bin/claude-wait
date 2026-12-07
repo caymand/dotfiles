@@ -1,0 +1,33 @@
+#!/usr/bin/env rc
+# claude-wait: vent til brugeren klikker Send i /+claude, og udskriv beskeden
+. `{dirname $0}^/claudewin.rc
+claudewin
+showend
+
+# teksten efter sidste markering
+fn message {
+	winread body | awk -v m=$marker '$0==m {buf=""; seen=1; next} seen {buf=buf $0 "\n"} END {printf "%s", buf}'
+}
+
+fn event {
+	switch($1$2){
+	case Mx MX
+		if(~ $9 Send){
+			msg=`''{message}
+			# tom besked: bliv ved med at vente
+			if(! ~ `''{echo -n $msg | tr -d '
+'} ''){
+				echo -n $msg
+				winctl clean
+				# luk vores læsning af event-filen så acme overtager igen
+				pkill -f '9p read acme/'^$winid^'/event'
+				exit ''
+			}
+		}
+		if not winwriteevent $*
+	case Ml ML
+		winwriteevent $*
+	}
+}
+
+wineventloop

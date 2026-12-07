@@ -1,0 +1,11 @@
+[Unit]
+Description=Plan 9 plumber
+
+[Service]
+Environment=PLAN9=%h/plan9
+Environment=PATH=%h/plan9/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/plan9/bin/plumber -f
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

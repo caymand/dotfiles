@@ -1,0 +1,18 @@
+# rc profile: læses af rc -l (fx `9term rc -l` eller `win rc -l` i acme)
+
+# prompt = nuværende mappe, med $home forkortet til ~
+fn _setprompt {
+	_d=`{pwd | sed 's|^'$home'|~|'}
+	prompt=($"_d^'% ' '	')
+}
+
+# cd der opdaterer prompten (og vinduesnavnet i 9term/win, som rcmain gør)
+fn cd {
+	if(builtin cd $*){
+		if(flag i && ~ $termprog 9term win) $PLAN9/bin/9 awd || status=''
+		_setprompt
+		status=''
+	}
+}
+
+_setprompt

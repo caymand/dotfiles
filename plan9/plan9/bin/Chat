@@ -1,0 +1,7 @@
+#!/usr/bin/env rc
+# Chat: tilføj en ny "─── you ───"-markering i acme-vinduet $winid (eller /+claude)
+. `{dirname $0}^/claudewin.rc
+if(~ $#winid 0) claudewin
+{ echo; echo $marker } | winwrite body
+winctl clean
+showend

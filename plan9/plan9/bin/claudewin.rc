@@ -1,0 +1,23 @@
+# fælles funktioner for claude-say og claude-wait
+. $PLAN9/lib/acme.rc
+
+marker='─── you ───'
+
+# find vinduet /+claude, eller opret det med en Send-knap
+fn claudewin {
+	winid=`{9p read acme/index | awk '$6=="/+claude" {print $1; exit}'}
+	if(~ $#winid 0){
+		newwindow
+		winname /+claude
+		winctl cleartag
+		echo -n ' Send Chat' | winwrite tag
+		{ echo 'Write below the marker and middle-click Send. Chat starts a new message.'; echo; echo $marker } | winwrite body
+		winctl clean
+	}
+}
+
+fn showend {
+	echo -n '$' | winwrite addr
+	winctl dot=addr
+	winctl show
+}

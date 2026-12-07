@@ -1,0 +1,7 @@
+#!/bin/sh
+# pdfview file...: åbn PDF/PostScript i systemets viewer.
+# (plan9port's page virker ikke med Ghostscript 10+, som har fjernet putdeviceprops)
+case `uname` in
+Darwin)	exec open "$@" ;;
+*)	exec xdg-open "$@" ;;
+esac

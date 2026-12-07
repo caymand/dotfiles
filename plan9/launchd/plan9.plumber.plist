@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>plan9.plumber</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/kris/plan9/bin/plumber</string>
+		<string>-f</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PLAN9</key>
+		<string>/Users/kris/plan9</string>
+		<key>PATH</key>
+		<string>/Users/kris/plan9/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/tmp/plan9.plumber.log</string>
+</dict>
+</plist>

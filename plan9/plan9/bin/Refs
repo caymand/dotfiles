@@ -1,0 +1,5 @@
+#!/usr/bin/env rc
+# Refs: plumb alle referencer i stdin: stier (evt. med :linje) og man-sider som walk(5).
+# I acme: markér tekst og midterklik  >Refs  (eller: cat fil | Refs)
+for(r in `{/usr/bin/grep -oE '([A-Za-z0-9_.~+-]*/[A-Za-z0-9_./~+-]+(:[0-9]+)?|[A-Za-z0-9_.-]+\([0-9]\))' | awk '!seen[$0]++'})
+	plumb $r
