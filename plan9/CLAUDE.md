@@ -17,8 +17,9 @@ window labels and READMEs are in English.
                           (/Users/kris/…); scratch windows like /+claude are not saved.
     plan9/                mirrors $PLAN9; stowed into $PLAN9 (the plan9port checkout)
       bin/claude-say      write a reply into the acme window /+claude
-      bin/claude-wait     block until the user clicks Send in /+claude; print the message
-      bin/claudewin.rc    shared rc functions for the two above
+      bin/claude-wait     wait for a message from /+claude; print it
+      bin/claudewin.rc    shared rc functions for the chat scripts
+      bin/Send            acme tag command: send the message (adds "─── claude ───")
       bin/Chat            acme tag command: add a new "─── you ───" marker
       bin/Refs            plumb every path / man reference on stdin (acme: >Refs)
       bin/pdfview         open PDF/PS in the system viewer (Preview / xdg-open)
@@ -45,7 +46,7 @@ window labels and READMEs are in English.
        mkdir -p ~/lib
        stow -d ~/src/dotfiles/plan9 -t ~/lib lib
        stow -d ~/src/dotfiles/plan9 -t $PLAN9 plan9
-       cd $PLAN9 && printf 'bin/%s\n' Chat Refs claude-say claude-wait claudewin.rc pdfview >> .git/info/exclude
+       cd $PLAN9 && printf 'bin/%s\n' Chat Send Refs claude-say claude-wait claudewin.rc pdfview >> .git/info/exclude
 
    Re-run with `-R` after adding a file. Scripts go in plan9/bin (the
    user did not want ~/bin/rc).
@@ -70,23 +71,33 @@ window labels and READMEs are in English.
 ## Talking to Claude through acme
 
 The user can chat with Claude from the acme window /+claude instead of
-the terminal. The window's tag has `Send` and `Chat`. The user types
-below the last `─── you ───` line and middle-clicks Send.
+the terminal. The window's tag has `Send` and `Chat`, and the
+conversation is separated by marker lines:
+
+    ─── you ───        the user writes below this
+    ─── claude ───     Claude answers below this
+
+The user types below the last `─── you ───` and middle-clicks Send. Send
+is a real script: it appends `─── claude ───` right away, so the user
+sees the message was taken, even if Claude is not listening at that
+moment. A `─── claude ───` with nothing after it is a pending message.
 
 Claude's loop:
 
 1. Run `claude-wait` as a background Bash command (run_in_background).
-   It takes over the window's event file, passes every other event back
-   to acme, and exits when the user clicks Send, printing the text below
-   the last marker. Empty messages are ignored.
+   If a message is already pending, it prints it and exits at once.
+   Otherwise it takes over the window's event file, passes every other
+   event back to acme, and exits when the user clicks Send, printing
+   the message.
 2. When notified, read the task's output file: that is the user's
    message. Treat it like a message typed in the terminal.
-3. Do the work. Reply in acme with `claude-say`, either with arguments
-   or with a heredoc on stdin. It appends a `─── claude ───` block and a
-   new `─── you ───` marker. Also give a short summary in the terminal.
+3. Do the work. Answer with `claude-say`, either with arguments or with
+   a heredoc on stdin. It writes below the pending `─── claude ───` and
+   then runs Chat to add a new `─── you ───`. Also give a short summary
+   in the terminal.
 4. Start `claude-wait` again. Never run two at once.
 
-If /+claude does not exist, either script creates it. Permission prompts
+If /+claude does not exist, the scripts create it. Permission prompts
 still appear in the terminal, not in acme.
 
 ## Gotchas (learned the hard way)

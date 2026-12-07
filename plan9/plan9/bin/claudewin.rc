@@ -1,9 +1,16 @@
-# fælles funktioner for claude-say og claude-wait
+# fælles funktioner for Send, Chat, claude-say og claude-wait
+#
+# Vinduet /+claude er en samtale delt af markeringslinjer:
+#   ─── you ───      brugeren skriver herunder
+#   ─── claude ───   Claude svarer herunder
+# Send tilføjer "─── claude ───" efter brugerens besked. En claude-markering
+# uden tekst efter sig er en besked, der venter på svar ("pending").
 . $PLAN9/lib/acme.rc
 
 marker='─── you ───'
+claudemark='─── claude ───'
 
-# find vinduet /+claude, eller opret det med en Send-knap
+# find vinduet /+claude, eller opret det med Send og Chat i tagget
 fn claudewin {
 	winid=`{9p read acme/index | awk '$6=="/+claude" {print $1; exit}'}
 	if(~ $#winid 0){
@@ -13,6 +20,34 @@ fn claudewin {
 		echo -n ' Send Chat' | winwrite tag
 		{ echo 'Write below the marker and middle-click Send. Chat starts a new message.'; echo; echo $marker } | winwrite body
 		winctl clean
+	}
+}
+
+# chatstate: open (brugeren skriver), pending (venter på svar) eller answered
+# chatmsg: beskeden der venter på svar (eller den der er ved at blive skrevet)
+fn chatparse {
+	winread body | awk -v y=$marker -v c=$claudemark -v want=$1 '
+		$0==y { t="you"; buf=""; after=""; next }
+		$0==c { t="claude"; msg=buf; after=""; next }
+		{ if(t=="you") buf=buf $0 "\n"; after=after $0 "\n" }
+		END {
+			blank = (after ~ /^[ \t\n]*$/)
+			if(want=="state")
+				print ((t=="you") ? "open" : (t=="claude" && blank) ? "pending" : "answered")
+			else
+				printf "%s", ((t=="you") ? buf : msg)
+		}'
+}
+fn chatstate { chatparse state }
+fn chatmsg { chatparse msg }
+
+# send: markér beskeden som afsendt ved at tilføje en claude-markering
+fn send {
+	if(~ `{chatstate} open && ! ~ `''{chatmsg | tr -d ' 	
+'} ''){
+		{ echo; echo $claudemark } | winwrite body
+		winctl clean
+		showend
 	}
 }
 

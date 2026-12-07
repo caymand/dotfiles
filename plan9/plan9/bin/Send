@@ -1,0 +1,6 @@
+#!/usr/bin/env rc
+# Send: send beskeden under sidste "─── you ───" til Claude (acme tag-kommando).
+# Virker også når claude-wait ikke kører: beskeden venter så til næste claude-wait.
+. `{dirname $0}^/claudewin.rc
+claudewin
+send

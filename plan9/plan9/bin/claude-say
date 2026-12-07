@@ -1,14 +1,12 @@
 #!/usr/bin/env rc
-# claude-say [tekst]: skriv tekst (eller stdin) i /+claude efterfulgt af en markering
+# claude-say [tekst]: skriv Claudes svar (argumenter eller stdin) i /+claude,
+# under den ventende "─── claude ───", og afslut med Chat (ny "─── you ───").
 . `{dirname $0}^/claudewin.rc
 claudewin
+if(! ~ `{chatstate} pending)
+	{ echo; echo $claudemark } | winwrite body
 {
-	echo
-	echo '─── claude ───'
 	if(~ $#* 0) cat
 	if not echo $*
-	echo
-	echo $marker
 } | winwrite body
-winctl clean
-showend
+`{dirname $0}^/Chat
