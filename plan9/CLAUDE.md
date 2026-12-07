@@ -9,8 +9,12 @@ window labels and READMEs are in English.
     lib/                  stowed into ~/lib (plan9port reads it from there)
       profile             rc login profile: prompt = current dir; read by `rc -l`
       plumbing            plumbing rules: editor=acme, PDFs to pdfview, include basic
-      acme.layout         acme dump file: start with `acme -l ~/lib/acme.layout`
+      acme.layout         hand-written acme layout: `acme -l ~/lib/acme.layout`
                           (also sets the font, LiberationMono 14)
+      acme.dump           the user's saved acme state: `acme -l ~/lib/acme.dump`
+                          Update it with `Dump /Users/kris/src/dotfiles/plan9/lib/acme.dump`
+                          in acme's top tag, then commit. Paths inside are absolute
+                          (/Users/kris/…); scratch windows like /+claude are not saved.
     plan9/                mirrors $PLAN9; stowed into $PLAN9 (the plan9port checkout)
       bin/claude-say      write a reply into the acme window /+claude
       bin/claude-wait     block until the user clicks Send in /+claude; print the message
