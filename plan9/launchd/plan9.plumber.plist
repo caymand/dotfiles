@@ -14,7 +14,7 @@
 		<key>PLAN9</key>
 		<string>/Users/kris/plan9</string>
 		<key>PATH</key>
-		<string>/Users/kris/plan9/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>/Users/kris/bin:/Users/kris/bin/rc:/Users/kris/plan9/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>

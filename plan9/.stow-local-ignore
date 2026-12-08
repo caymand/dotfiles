@@ -1,0 +1,7 @@
+# stow plan9 into ~ installs only lib/ and bin/
+\.git
+\.stow-local-ignore
+CLAUDE\.md
+plan9-setup\.md
+launchd
+systemd
