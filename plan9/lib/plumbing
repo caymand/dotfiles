@@ -10,4 +10,10 @@ arg isfile	$0
 plumb to postscript
 plumb start pdfview $file
 
+# video til mpv
+type is text
+data matches '([a-zA-Z¡-￿0-9_\-./@]+)\.(mkv|MKV|mp4|MP4|avi|AVI|webm|WEBM|mov|MOV)'
+arg isfile	$0
+plumb start mpv $file
+
 include basic
