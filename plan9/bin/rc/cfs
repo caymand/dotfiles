@@ -20,7 +20,7 @@ if(! ~ $p /claude /claude/*){
 rel=`{echo $p | sed 's#^/claude/*##; s#/*$##'}
 if(~ $#rel 0) target=$srv
 if not target=$srv/$rel
-# /claude/<id>/chat opens the session's chat window, with Send and Chat
+# /claude/<id>/chat opens the session's chat window, with Ask and Chat
 if(~ $rel */chat){
 	. `{dirname $0}^/claudewin.rc
 	claudewin `{echo $rel | sed 's#/chat$##'}

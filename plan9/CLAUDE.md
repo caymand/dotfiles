@@ -31,11 +31,11 @@ terminal. The chat is kept by claudefs, on disk, per Claude Code
 session ($CLAUDE_CODE_SESSION_ID):
 
     /claude/<id>/chat     the whole chat (~/.local/state/claudefs/<id>.chat)
-    /claude/<id>/in       Send writes the user's message here
+    /claude/<id>/in       Ask writes the user's message here
     /claude/<id>/out      claude-say writes Claude's reply here
     /claude/<id>/event    claude-wait reads here: it waits for an unanswered message
 
-The window (named <dir>/+claude, tag `Send Chat /claude/<id>/`) is only
+The window (named <dir>/+claude, tag `Ask Chat /claude/<id>/`) is only
 a view of the chat: closing it loses nothing, and claude-wait,
 claude-say or right-clicking /claude/<id>/chat opens it again. The
 conversation is separated by marker lines:
@@ -43,15 +43,15 @@ conversation is separated by marker lines:
     ─── you ───        the user writes below this
     ─── claude ───     Claude answers below this
 
-The user types below the last `─── you ───` and middle-clicks Send.
-Send stores the message in claudefs and appends `─── claude ───`, so
+The user types below the last `─── you ───` and middle-clicks Ask.
+Ask stores the message in claudefs and appends `─── claude ───`, so
 the message waits there even if Claude is not listening.
 
 Claude's loop:
 
 1. Run `claude-wait` as a background Bash command (run_in_background).
    It reads /claude/<id>/event: if a message is unanswered it prints it
-   at once, otherwise it waits until the user clicks Send.
+   at once, otherwise it waits until the user clicks Ask.
 2. When notified, read the task's output file: that is the user's
    message. Treat it like a message typed in the terminal. Empty output
    means claudefs or the read was stopped; check, then wait again.
@@ -79,6 +79,10 @@ still appear in the terminal, not in acme.
 - Writing `Mx…` to a window's event file makes acme run the command
   itself; the program reading events never sees it. Test the chat
   without clicks through claudefs: `echo hi | 9p write claude/<id>/in`.
+- acme's built-in commands (Cut Del Delete Dump Edit Exit Font Get ID
+  Incl Indent Kill Load Local Look New Newcol Paste Put Putall Redo Send
+  Snarf Sort Tab Undo Zerox) win over a script of the same name: the chat
+  command is Ask, not Send, because acme's Send just pastes the snarf.
 - More pitfalls (plumber before acme, fonts, sam FIFO, Ghostscript):
   plan9-setup.md, "Notes".
 

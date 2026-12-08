@@ -1,7 +1,7 @@
 #!/usr/bin/env rc
 # claude-wait: vent på en besked til denne Claude-session og skriv den på stdout.
 # Læser claude/<id>/event i claudefs, som venter, til en besked mangler svar.
-# Ligger der allerede en (Send klikket mens ingen lyttede), kommer den med det samme.
+# Ligger der allerede en (Ask klikket mens ingen lyttede), kommer den med det samme.
 # id er $CLAUDE_CODE_SESSION_ID. Chatvinduet åbnes, hvis det er lukket.
 . `{dirname $0}^/claudewin.rc
 id=$CLAUDE_CODE_SESSION_ID

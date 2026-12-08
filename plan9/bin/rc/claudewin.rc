@@ -1,13 +1,13 @@
-# fælles funktioner for Send, Chat, claude-say, claude-wait og cfs
+# fælles funktioner for Ask, Chat, claude-say, claude-wait og cfs
 #
 # Chatten ligger i claudefs og på disk: claude/<id>/chat. Vinduet /+claude er
 # en visning af den, så det kan lukkes uden at noget går tabt; cfs eller
 # claude-say/claude-wait åbner det igen. Tagget indeholder /claude/<id>/, så
-# Send ved, hvilken session vinduet hører til.
+# Ask ved, hvilken session vinduet hører til.
 #
 #   ─── you ───      brugeren skriver herunder
 #   ─── claude ───   Claude svarer herunder
-# Send skriver beskeden til claude/<id>/in, som gemmer den og tilføjer
+# Ask skriver beskeden til claude/<id>/in, som gemmer den og tilføjer
 # "─── claude ───". En claude-markering uden tekst efter sig venter på svar.
 . $PLAN9/lib/acme.rc
 
@@ -28,10 +28,10 @@ fn claudewin {
 		newwindow
 		winname /+claude
 		winctl cleartag
-		echo -n ' Send Chat /claude/'^$1^'/' | winwrite tag
+		echo -n ' Ask Chat /claude/'^$1^'/' | winwrite tag
 		chat=`''{9p read claude/$1/chat >[2]/dev/null}
 		if(~ $chat ''){
-			{ echo 'Write below the marker and middle-click Send. Chat starts a new message.'
+			{ echo 'Write below the marker and middle-click Ask. Chat starts a new message.'
 			  echo 'The chat is kept in /claude/'^$1^'/chat: closing this window loses nothing.'
 			  echo; echo $marker } | winwrite body
 		}
@@ -73,7 +73,7 @@ fn send {
 			showend
 		}
 		if not{
-			echo 'Send: could not write to claudefs (is it running?); the message is still here' >[1=2]
+			echo 'Ask: could not write to claudefs (is it running?); the message is still here' >[1=2]
 			exit nofs
 		}
 	}

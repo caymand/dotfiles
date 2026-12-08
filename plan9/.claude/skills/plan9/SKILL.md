@@ -11,7 +11,7 @@ the user's own lives in ~/src/dotfiles/plan9 and is stowed into ~ with
 
     lib/      -> ~/lib       profile, env, plumbing, acme.layout, acme.dump
     bin/      -> ~/bin       sh scripts (pdfview)
-    bin/rc/   -> ~/bin/rc    rc scripts: Send Chat claude-say claude-wait
+    bin/rc/   -> ~/bin/rc    rc scripts: Ask Chat claude-say claude-wait
                              claudewin.rc Refs arun gitshow cfs Tagclock
 
 Never put files into $PLAN9. The user writes Danish; code, scripts,
@@ -36,13 +36,13 @@ with anything in $PLAN9/bin in any case (Clock ran plan9port's clock).
 ## Talking through acme
 
 The user may write in an acme chat window (<dir>/+claude, its tag
-`Send Chat /claude/<id>/`). The chat itself lives in claudefs, saved on
+`Ask Chat /claude/<id>/`). The chat itself lives in claudefs, saved on
 disk per session (<id> = $CLAUDE_CODE_SESSION_ID); the window is a
 view and may be closed. The loop:
 
 1. Run `claude-wait` with run_in_background. It reads
    /claude/<id>/event and prints the user's message when they click
-   Send, or at once if one is unanswered.
+   Ask, or at once if one is unanswered.
 2. On the notification, read the task's output file: that is the message.
 3. Do the work. Answer with `claude-say` (heredoc on stdin), run from
    the directory commands in the window should run in. Also give a
@@ -61,6 +61,11 @@ view and may be closed. The loop:
 $PLAN9/lib/acme.rc gives rc helpers: newwindow, winname, winctl,
 winwrite, wineventloop. Writing `Mx…` to an event file makes acme run
 the command itself; real clicks cannot be simulated.
+
+acme's built-in commands (Cut Del Delete Dump Edit Exit Font Get ID
+  Incl Indent Kill Load Local Look New Newcol Paste Put Putall Redo Send
+  Snarf Sort Tab Undo Zerox) win over a script of the same name: the chat
+  command is Ask, not Send, because acme's Send just pastes the snarf.
 
 Plumbing rules are tried in order; rules after `include basic` only see
 what basic did not take. Rules that `plumb start` a command run it in

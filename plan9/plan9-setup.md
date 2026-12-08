@@ -22,7 +22,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
           gitshow              show a git commit in acme (the plumbing rule for hashes)
           Tagclock             clock in the tag of the window it is run from
           cfs                  show claudefs (/claude) in acme on macOS (see below)
-          Send                 acme tag command: send the message to Claude
+          Ask                  acme tag command: send the message to Claude
           Chat                 acme tag command: add a new "─── you ───" marker
           claude-say           write a reply into /+claude
           claude-wait          wait for a message from /+claude; print it
@@ -55,7 +55,7 @@ The scripts in bin/rc source `claudewin.rc` from their own directory
    $PLAN9/bin goes LAST: it contains Plan 9 versions of cat, sed, tr,
    grep, man and so on that behave differently from the system ones.
    acme and the plumber inherit this PATH, which is how a middle-click
-   on Send finds ~/bin/rc/Send.
+   on Ask finds ~/bin/rc/Ask.
 
 3. Stow into ~:
 
