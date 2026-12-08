@@ -1,0 +1,15 @@
+#!/usr/bin/env rc
+# gitshow dir hash: vis en git-commit i et acme-vindue, $repo/+git-<hash>.
+# Bruges af plumbing-reglen for git-hashes (højreklik en hash i acme).
+# Vinduet hedder noget i repoets rodmappe, så kommandoer i det kører dér.
+cd $1 >[2]/dev/null || exit nodir
+top=`{git rev-parse --show-toplevel >[2]/dev/null}
+if(~ $#top 0){
+	echo gitshow: $1 is not in a git repository >[1=2]
+	exit norepo
+}
+if(! git rev-parse -q --verify $2^'^{commit}' >/dev/null){
+	echo gitshow: $2: no such commit in $top >[1=2]
+	exit nocommit
+}
+git show --stat -p $2 | plumb -i -d edit -a 'action=showdata filename='$top/+git-$2

@@ -1,0 +1,10 @@
+# rc: miljø kun for Plan 9-værktøjerne. Læses af arun (så acme og alt, acme
+# starter: win, git, kommandoer) og af profile (rc -l). zsh læser den ikke.
+
+# Go-programmer til acme (go install …): editinacme, Watch osv.
+if(! ~ $home/go/bin $path) path=($path $home/go/bin)
+
+# git commit, git rebase -i osv. åbner i acme. Del vinduet for at afslutte.
+EDITOR=editinacme
+VISUAL=editinacme
+GIT_EDITOR=editinacme

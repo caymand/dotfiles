@@ -1,6 +1,10 @@
 #!/usr/bin/env rc
 # Send: send beskeden under sidste "─── you ───" til Claude (acme tag-kommando).
-# Virker også når claude-wait ikke kører: beskeden venter så til næste claude-wait.
+# Den gemmes i claudefs (claude/<id>/in) og venter dér, også når Claude ikke lytter.
 . `{dirname $0}^/claudewin.rc
-claudewin
-send
+id=`{tagid}
+if(~ $#id 0){
+	echo 'Send: no /claude/<id>/ in this window''s tag' >[1=2]
+	exit noid
+}
+send $id

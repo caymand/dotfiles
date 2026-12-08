@@ -3,5 +3,8 @@
 # Extra arguments go to acme, e.g. arun -l $home/lib/acme.dump.
 # NOTE(k): with -l, lines 2-3 of the loaded file override -f/-F.
 
+# miljø for acme og alt, den starter (EDITOR=editinacme osv.)
+. $home/lib/env
+
 font=/mnt/font/GoMono/11a/font
 exec acme -f $font -F $font $*

@@ -1,25 +1,47 @@
-# fælles funktioner for Send, Chat, claude-say og claude-wait
+# fælles funktioner for Send, Chat, claude-say, claude-wait og cfs
 #
-# Vinduet /+claude er en samtale delt af markeringslinjer:
+# Chatten ligger i claudefs og på disk: claude/<id>/chat. Vinduet /+claude er
+# en visning af den, så det kan lukkes uden at noget går tabt; cfs eller
+# claude-say/claude-wait åbner det igen. Tagget indeholder /claude/<id>/, så
+# Send ved, hvilken session vinduet hører til.
+#
 #   ─── you ───      brugeren skriver herunder
 #   ─── claude ───   Claude svarer herunder
-# Send tilføjer "─── claude ───" efter brugerens besked. En claude-markering
-# uden tekst efter sig er en besked, der venter på svar ("pending").
+# Send skriver beskeden til claude/<id>/in, som gemmer den og tilføjer
+# "─── claude ───". En claude-markering uden tekst efter sig venter på svar.
 . $PLAN9/lib/acme.rc
 
 marker='─── you ───'
 claudemark='─── claude ───'
 
-# find vinduet /+claude, eller opret det med Send og Chat i tagget
+# tagid: sessionens id fra tagget på vinduet $winid
+fn tagid {
+	9p read acme/$winid/tag | awk '{ if(match($0, "/claude/[^/ ]+/")) print substr($0, RSTART+8, RLENGTH-9) }'
+}
+
+# claudewin id: find chatvinduet for session id, eller opret det ud fra
+# claude/<id>/chat. Sætter winid, og created=1 hvis det blev oprettet.
 fn claudewin {
-	winid=`{9p read acme/index | awk '$6=="/+claude" {print $1; exit}'}
+	created=()
+	winid=`{9p read acme/index | awk -v t='/claude/'^$1^'/' '$6 ~ /\/\+claude$/ && index($0, t) {print $1; exit}'}
 	if(~ $#winid 0){
 		newwindow
 		winname /+claude
 		winctl cleartag
-		echo -n ' Send Chat' | winwrite tag
-		{ echo 'Write below the marker and middle-click Send. Chat starts a new message.'; echo; echo $marker } | winwrite body
+		echo -n ' Send Chat /claude/'^$1^'/' | winwrite tag
+		chat=`''{9p read claude/$1/chat >[2]/dev/null}
+		if(~ $chat ''){
+			{ echo 'Write below the marker and middle-click Send. Chat starts a new message.'
+			  echo 'The chat is kept in /claude/'^$1^'/chat: closing this window loses nothing.'
+			  echo; echo $marker } | winwrite body
+		}
+		if not{
+			echo -n $chat | winwrite body
+			if(! ~ `{chatstate} pending)
+				{ echo; echo $marker } | winwrite body
+		}
 		winctl clean
+		created=1
 	}
 }
 
@@ -41,13 +63,19 @@ fn chatparse {
 fn chatstate { chatparse state }
 fn chatmsg { chatparse msg }
 
-# send: markér beskeden som afsendt ved at tilføje en claude-markering
+# send id: gem beskeden i claude/<id>/in og vis claude-markeringen
 fn send {
 	if(~ `{chatstate} open && ! ~ `''{chatmsg | tr -d ' 	
 '} ''){
-		{ echo; echo $claudemark } | winwrite body
-		winctl clean
-		showend
+		if(chatmsg | 9p write claude/$1/in){
+			{ echo; echo $claudemark } | winwrite body
+			winctl clean
+			showend
+		}
+		if not{
+			echo 'Send: could not write to claudefs (is it running?); the message is still here' >[1=2]
+			exit nofs
+		}
 	}
 }
 

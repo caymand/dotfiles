@@ -5,13 +5,18 @@ acme. The user writes in Danish; scripts, window labels and docs are in
 English.
 
 How it is laid out and installed: **plan9-setup.md**. Read it before
-moving files or changing how things are installed.
+moving files or changing how things are installed. A short overview for
+any Claude session, wherever it runs, is the `plan9` skill
+(.claude/skills/plan9/SKILL.md here, stowed to ~/.claude/skills): keep
+it in step when the setup changes.
 
 ## Where things go
 
 - rc scripts: `bin/rc/` (installed as ~/bin/rc). Start them with
   `#!/usr/bin/env rc`.
 - Other scripts: `bin/` (~/bin).
+- Environment for plan9 tools only (EDITOR=editinacme, ~/go/bin):
+  `lib/env`, read by arun and profile. Not zsh.
 - plan9port configuration (profile, plumbing, acme layouts): `lib/` (~/lib).
 - Never put files into $PLAN9 (~/plan9): it is an unchanged plan9port
   checkout.
@@ -21,34 +26,43 @@ moving files or changing how things are installed.
 
 ## Talking to Claude through acme
 
-The user can chat with Claude from the acme window /+claude instead of
-the terminal. The window's tag has `Send` and `Chat`, and the
+The user can chat with Claude from an acme window instead of the
+terminal. The chat is kept by claudefs, on disk, per Claude Code
+session ($CLAUDE_CODE_SESSION_ID):
+
+    /claude/<id>/chat     the whole chat (~/.local/state/claudefs/<id>.chat)
+    /claude/<id>/in       Send writes the user's message here
+    /claude/<id>/out      claude-say writes Claude's reply here
+    /claude/<id>/event    claude-wait reads here: it waits for an unanswered message
+
+The window (named <dir>/+claude, tag `Send Chat /claude/<id>/`) is only
+a view of the chat: closing it loses nothing, and claude-wait,
+claude-say or right-clicking /claude/<id>/chat opens it again. The
 conversation is separated by marker lines:
 
     ─── you ───        the user writes below this
     ─── claude ───     Claude answers below this
 
-The user types below the last `─── you ───` and middle-clicks Send. Send
-appends `─── claude ───` at once, so the message is kept even if Claude
-is not listening. A `─── claude ───` with nothing after it is a pending
-message.
+The user types below the last `─── you ───` and middle-clicks Send.
+Send stores the message in claudefs and appends `─── claude ───`, so
+the message waits there even if Claude is not listening.
 
 Claude's loop:
 
 1. Run `claude-wait` as a background Bash command (run_in_background).
-   If a message is already pending, it prints it and exits at once.
-   Otherwise it takes over the window's event file, passes every other
-   event back to acme, and exits when the user clicks Send, printing
-   the message.
+   It reads /claude/<id>/event: if a message is unanswered it prints it
+   at once, otherwise it waits until the user clicks Send.
 2. When notified, read the task's output file: that is the user's
-   message. Treat it like a message typed in the terminal.
+   message. Treat it like a message typed in the terminal. Empty output
+   means claudefs or the read was stopped; check, then wait again.
 3. Do the work. Answer with `claude-say`, with arguments or a heredoc on
-   stdin. It writes below the pending `─── claude ───` and then runs
-   Chat to add a new `─── you ───`. Also give a short summary in the
+   stdin, run from the directory commands in the window should run in.
+   It stores the reply and shows it below the pending `─── claude ───`,
+   then adds a new `─── you ───`. Also give a short summary in the
    terminal.
 4. Start `claude-wait` again. Never run two at once.
 
-If /+claude does not exist, the scripts create it. Permission prompts
+claudefs must be running (launchd plan9.claudefs). Permission prompts
 still appear in the terminal, not in acme.
 
 ## Running plan9port from Bash
@@ -63,7 +77,23 @@ still appear in the terminal, not in acme.
   redirected (`</dev/null >/dev/null 2>&1`), or the Bash call hangs
   until they exit.
 - Writing `Mx…` to a window's event file makes acme run the command
-  itself; the program reading events never sees it. A Send click cannot
-  be simulated: only a real click tests claude-wait.
+  itself; the program reading events never sees it. Test the chat
+  without clicks through claudefs: `echo hi | 9p write claude/<id>/in`.
 - More pitfalls (plumber before acme, fonts, sam FIFO, Ghostscript):
   plan9-setup.md, "Notes".
+
+## claudefs
+
+Claude Code's sessions are served as files by claudefs, a 9P server in
+Go: ~/src/fileseverywhere/claudefs (its README has the design). It
+posts `claude` in the name space directory:
+
+    9p read claude/index                 one line per session
+    9p read claude/<id>/transcript       a conversation as text
+
+In acme on macOS `cfs` and the plumbing rules show /claude paths in
+windows; on Linux /claude is mounted. After changing the code:
+`go install .` in that directory, then
+`launchctl kickstart -k gui/$(id -u)/plan9.claudefs`. Test a copy with
+`claudefs -s claudetest` so the running one is not disturbed.
+

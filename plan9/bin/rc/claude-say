@@ -1,12 +1,34 @@
 #!/usr/bin/env rc
-# claude-say [tekst]: skriv Claudes svar (argumenter eller stdin) i /+claude,
-# under den ventende "─── claude ───", og afslut med Chat (ny "─── you ───").
+# claude-say [tekst]: gem Claudes svar (argumenter eller stdin) i claude/<id>/out
+# og vis det i chatvinduet under den ventende "─── claude ───", efterfulgt af en
+# ny "─── you ───". id er $CLAUDE_CODE_SESSION_ID, som Claude Code sætter.
 . `{dirname $0}^/claudewin.rc
-claudewin
-if(! ~ `{chatstate} pending)
-	{ echo; echo $claudemark } | winwrite body
-{
+id=$CLAUDE_CODE_SESSION_ID
+if(~ $#id 0 || ~ $id ''){
+	echo 'claude-say: $CLAUDE_CODE_SESSION_ID is not set' >[1=2]
+	exit noid
+}
+reply=`''{
 	if(~ $#* 0) cat
 	if not echo $*
-} | winwrite body
-`{dirname $0}^/Chat
+}
+if(! echo -n $reply | 9p write claude/$id/out){
+	echo 'claude-say: could not write to claudefs (is it running?)' >[1=2]
+	exit nofs
+}
+claudewin $id
+# kør kommandoer i vinduet i Claudes arbejdsmappe
+cwd=`{pwd}
+if(~ $cwd /) winname /+claude
+if not winname $cwd/+claude
+# et nyt vindue er lavet ud fra chatten og har allerede svaret
+if(~ $#created 0){
+	if(! ~ `{chatstate} pending)
+		{ echo; echo $claudemark } | winwrite body
+	echo -n $reply | winwrite body
+	if(! ~ $reply *'
+') echo | winwrite body
+	`{dirname $0}^/Chat
+}
+winctl clean
+showend

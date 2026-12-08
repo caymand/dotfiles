@@ -1,0 +1,9 @@
+[Unit]
+Description=claudefs: Claude Code sessions as a 9P file server
+
+[Service]
+ExecStart=%h/go/bin/claudefs
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

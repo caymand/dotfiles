@@ -1,31 +1,14 @@
 #!/usr/bin/env rc
-# claude-wait: vent på en besked fra /+claude og skriv den på stdout.
-# Ligger der allerede en besked, der venter på svar (Send klikket mens ingen
-# lyttede), returneres den med det samme.
+# claude-wait: vent på en besked til denne Claude-session og skriv den på stdout.
+# Læser claude/<id>/event i claudefs, som venter, til en besked mangler svar.
+# Ligger der allerede en (Send klikket mens ingen lyttede), kommer den med det samme.
+# id er $CLAUDE_CODE_SESSION_ID. Chatvinduet åbnes, hvis det er lukket.
 . `{dirname $0}^/claudewin.rc
-claudewin
+id=$CLAUDE_CODE_SESSION_ID
+if(~ $#id 0 || ~ $id ''){
+	echo 'claude-wait: $CLAUDE_CODE_SESSION_ID is not set' >[1=2]
+	exit noid
+}
+claudewin $id
 showend
-
-fn deliver {
-	echo -n `''{chatmsg}
-	# luk vores læsning af event-filen så acme overtager igen
-	pkill -f '9p read acme/'^$winid^'/event'
-	exit ''
-}
-
-if(~ `{chatstate} pending) deliver
-
-fn event {
-	switch($1$2){
-	case Mx MX
-		if(~ $9 Send){
-			send
-			if(~ `{chatstate} pending) deliver
-		}
-		if not winwriteevent $*
-	case Ml ML
-		winwriteevent $*
-	}
-}
-
-wineventloop
+exec 9p read claude/$id/event

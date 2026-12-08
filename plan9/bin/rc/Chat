@@ -1,7 +1,6 @@
 #!/usr/bin/env rc
-# Chat: tilføj en ny "─── you ───"-markering i /+claude (acme tag-kommando)
+# Chat: tilføj en ny "─── you ───"-markering i chatvinduet $winid (acme tag-kommando)
 . `{dirname $0}^/claudewin.rc
-claudewin
 { echo; echo $marker } | winwrite body
 winctl clean
 showend

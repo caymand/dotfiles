@@ -1,5 +1,7 @@
 # rc profile: læses af rc -l (fx `9term rc -l` eller `win rc -l` i acme)
 
+. $home/lib/env
+
 # prompt = nuværende mappe, med $home forkortet til ~
 fn _setprompt {
 	_d=`{pwd | sed 's|^'$home'|~|'}

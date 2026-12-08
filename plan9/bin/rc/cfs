@@ -1,0 +1,59 @@
+#!/usr/bin/env rc
+# cfs [path]: show a claudefs file or directory in an acme window.
+# macOS cannot mount 9P, so this reads it with 9p(1) instead:
+#	cfs                          /claude/: the index, one line per session
+#	cfs /claude/<id>/            the session's files
+#	cfs /claude/<id>/transcript  a file
+# The window is named after the path, so its directory is /claude/<id>,
+# and right-clicking a path or a file name in it comes back here through
+# the plumbing rules in ~/lib/plumbing. On Linux /claude is a real mount
+# and acme opens it directly; these rules are not used.
+. $PLAN9/lib/acme.rc
+srv=claude
+p=$1
+if(~ $#p 0) p=/claude/
+if(! ~ $p /claude /claude/*){
+	echo cfs: $p is not under /claude >[1=2]
+	exit notclaude
+}
+# claude/<rel>, and whether it is a directory
+rel=`{echo $p | sed 's#^/claude/*##; s#/*$##'}
+if(~ $#rel 0) target=$srv
+if not target=$srv/$rel
+# /claude/<id>/chat opens the session's chat window, with Send and Chat
+if(~ $rel */chat){
+	. `{dirname $0}^/claudewin.rc
+	claudewin `{echo $rel | sed 's#/chat$##'}
+	showend
+	exit
+}
+mode=`{9p ls -ld $target >[2]/dev/null}
+if(~ $#mode 0){
+	echo cfs: $p: not found in $srv '(is claudefs running?)' >[1=2]
+	exit notfound
+}
+if(~ $mode(1) d*){
+	if(~ $#rel 0) name=/claude/
+	if not name=/claude/$rel/
+	if(~ $#rel 0) fn content { 9p read $srv/index }
+	if not fn content { 9p ls $target | sed 's#.*/##' }
+}
+if not{
+	name=/claude/$rel
+	fn content { 9p read $target }
+}
+winid=`{9p read acme/index | awk -v n=$name '$6==n {print $1; exit}'}
+if(~ $#winid 0){
+	newwindow
+	winname $name
+	echo -n ' cfs '^$name | winwrite tag
+}
+if not{
+	echo -n , | winwrite addr
+	echo -n | winwrite data
+}
+content | winwrite body
+winctl clean
+echo -n 0 | winwrite addr
+winctl dot=addr
+winctl show

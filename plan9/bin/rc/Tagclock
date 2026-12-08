@@ -1,0 +1,38 @@
+#!/usr/bin/env rc
+# Tagclock: vis klokken, fx "21:05 08/12/2026", sidst i tagget på det acme-vindue,
+# hvor du midterklikker Tagclock. Din egen tekst i tagget bliver stående.
+# Opdaterer én gang i minuttet, lige når minuttet skifter, og sover ellers.
+# Stopper når vinduet lukkes, acme afslutter, eller Tagclock startes igen i samme vindue.
+# Tagclock -s fjerner klokken fra vinduet (den kørende stopper ved næste minut).
+. $PLAN9/lib/acme.rc
+
+if(~ $#winid 0){
+	echo 'Tagclock: run it from a window''s tag (middle-click Tagclock)' >[1=2]
+	exit nowin
+}
+# kun én Tagclock pr. vindue: den nyeste vinder, ældre stopper ved næste minut
+lock=/tmp/acmeclock.$USER.$winid
+
+# brugerens del af tagget (efter |) uden en gammel klokke
+fn usertag {
+	9p read acme/$winid/tag >[2]/dev/null |
+		sed -n 's/^[^|]*| *//p' |
+		sed 's/ *[0-9][0-9]:[0-9][0-9] [0-9][0-9]\/[0-9][0-9]\/[0-9][0-9][0-9][0-9] *$//; s/ *$//'
+}
+
+if(~ $1 -s){
+	rm -f $lock
+	mine=`''{usertag}
+	{ winctl cleartag && echo -n ' '^$mine | winwrite tag } >[2]/dev/null
+	exit ''
+}
+echo $pid >$lock
+
+while(~ `{cat $lock >[2]/dev/null} $pid){
+	now=`{date '+%H:%M %d/%m/%Y %S'}
+	mine=`''{usertag} || exit
+	{ winctl cleartag && echo -n ' '^$mine^' '^$now(1)^' '^$now(2) | winwrite tag } >[2]/dev/null || exit
+	sleep `{echo $now(3) | awk '{print 60 - $1}'}
+}
+# erstattet af en nyere Tagclock eller stoppet med -s: ikke en fejl
+exit ''
