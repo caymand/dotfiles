@@ -1,7 +1,29 @@
 #!/bin/sh
-# pdfview file...: åbn PDF/PostScript i systemets viewer.
+# pdfview [file...]: vis PDF/PostScript i systemets viewer (Preview / xdg-open).
+# Uden filer læses stdin, ligesom Plan 9's page: troff-output, PostScript eller PDF.
+#   troff -ms doc.ms | pdfview
 # (plan9port's page virker ikke med Ghostscript 10+, som har fjernet putdeviceprops)
-case `uname` in
-Darwin)	exec open "$@" ;;
-*)	exec xdg-open "$@" ;;
+
+view() {
+	case `uname` in
+	Darwin)	open "$@" ;;
+	*)	xdg-open "$@" >/dev/null 2>&1 & ;;
+	esac
+}
+
+if [ $# -gt 0 ]; then
+	view "$@"
+	exit
+fi
+
+dir=${TMPDIR:-/tmp}
+in=`mktemp "$dir/pdfview.XXXXXX"` || exit 1
+out=$in.pdf
+cat > "$in"
+case `head -c 4 "$in"` in
+%PDF)	mv "$in" "$out" ;;
+%!*)	ps2pdf "$in" "$out" && rm -f "$in" ;;
+x\ T*)	tr2post < "$in" | psfonts | ps2pdf - "$out" && rm -f "$in" ;;
+*)	echo "pdfview: stdin is not troff output, PostScript or PDF" >&2; rm -f "$in"; exit 1 ;;
 esac
+view "$out"
