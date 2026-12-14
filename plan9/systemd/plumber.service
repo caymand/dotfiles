@@ -1,11 +1,17 @@
 [Unit]
 Description=Plan 9 plumber
+# The plumber posts itself in the name space directory, /tmp/ns.$USER.$DISPLAY:
+# without DISPLAY it exits. graphical-session.target is reached once the
+# compositor has imported DISPLAY into the user manager.
+After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Environment=PLAN9=%h/plan9
 Environment=PATH=%h/bin:%h/bin/rc:%h/plan9/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/plan9/bin/plumber -f
 Restart=on-failure
+RestartSec=2
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

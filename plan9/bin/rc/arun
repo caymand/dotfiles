@@ -2,6 +2,10 @@
 # arun [acme args]: start acme with GoMono as both the variable and the fixed font.
 # Extra arguments go to acme, e.g. arun -l $home/lib/acme.dump.
 # NOTE(k): with -l, lines 2-3 of the loaded file override -f/-F.
+# NOTE(k): no -m (mount acme with 9pfuse). acme stats a mount point whenever it
+# lists the directory holding it, so with /n/acme any look at /n (e.g. opening
+# /n/claude) waits on acme itself through 9pfuse: deadlock. acme is a file
+# server anyway: 9p ls acme, 9p read acme/index.
 
 # miljø for acme og alt, den starter (EDITOR=editinacme osv.)
 . $home/lib/env

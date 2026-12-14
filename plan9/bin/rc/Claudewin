@@ -1,0 +1,103 @@
+#!/usr/bin/env rc
+# Claudewin [id]: a Claude Code session in an acme window. Without id, a new
+# session in the current directory (middle-click Claudewin in a directory's tag).
+#
+# claudefs runs the session (/n/claude/<id>/); this is only the window onto it,
+# the way adict is a window onto dict:
+#
+#	body     /n/claude/<id>/out, as it grows
+#	Send     the text after the last ─── you ─── goes to in
+#	Allow    allows the waiting permission question (perm)
+#	Deny     denies it; "Deny reason" passes the reason on to Claude
+#	Stop     interrupts Claude (ctl)
+#
+# The session lives while this script holds claude/clone open, as a /net
+# conversation lives while its ctl is open: closing the window ends it.
+# NOTE(k): output is appended at the end; type after ─── you ─── once Claude is
+# done, or the reply lands in the middle of what you type.
+
+. $PLAN9/lib/acme.rc
+rfork e
+
+switch($#*){
+case 0
+	req=(new `{pwd})
+case 1
+	req=(resume $1)
+case *
+	echo 'usage: Claudewin [id]' >[1=2]
+	exit usage
+}
+
+tmp=/tmp/Claudewin.$pid
+mkfifo $tmp.hold
+
+# 9p rdwr holds clone open, and so the session, until cat reaches the end of
+# the fifo: when the event loop below, which holds its write end, is over.
+# Only the loop holds it, so no other process can keep the session alive.
+{ echo $req; cat $tmp.hold } | 9p rdwr claude/clone >$tmp.id >[2=1] &
+
+# Leaving before the loop opened the fifo: open and close it, so cat ends.
+fn sigexit {
+	if(~ $#looping 0) echo -n >$tmp.hold
+	rm -f $tmp.hold $tmp.id
+}
+
+# clone answers with the id, or 9p rdwr with an error
+id=()
+said=()
+for(i in 1 2 3 4 5 6 7 8 9 10){
+	if(~ $#id 0 && ~ $#said 0){
+		said=`{cat $tmp.id}
+		for(w in $said)
+			if(~ $w ????????-????-????-????-????????????) id=$w
+		if(~ $#said 0) sleep 1
+	}
+}
+if(~ $#id 0){
+	echo Claudewin: `{cat $tmp.id} >[1=2]
+	exit noclone
+}
+dir=`{9p read claude/$id/cwd}
+
+newwindow
+winname $dir/+claude
+winctl cleartag
+echo -n ' Send Allow Deny Stop /n/claude/'$id'/' | winwrite tag
+9p read claude/$id/out | winwrite body &
+
+# the message: from the line after the last you marker to the end
+addr='$-/^─── you ───$/+1,$'
+
+fn event {
+	# $1 origin, $2 type, $9 text, $10 chorded argument (acmeevent(1))
+	switch($1$2){
+	case Mx MX
+		switch($9){
+		case Send
+			echo -n $addr | winwrite addr
+			msg=`''{winread xdata}
+			words=`{echo $msg}
+			if(! ~ $#words 0){
+				echo -n $addr | winwrite addr
+				winwrite data </dev/null	# an empty write deletes the range
+				echo -n $msg | 9p write claude/$id/in
+			}
+		case Allow
+			echo allow | 9p write claude/$id/perm
+		case Deny*
+			echo deny `{echo $9 | sed 's/^Deny//'} $10 | 9p write claude/$id/perm
+		case Stop
+			echo interrupt | 9p write claude/$id/ctl
+		case Del Delete
+			windel sure
+			exit
+		case *
+			winwriteevent $*
+		}
+	case Ml ML
+		winwriteevent $*
+	}
+}
+looping=yes
+{ wineventloop } >[9]$tmp.hold

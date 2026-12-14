@@ -21,11 +21,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
           arun                 start acme (reads ~/lib/env) with GoMono; extra args go to acme
           gitshow              show a git commit in acme (the plumbing rule for hashes)
           Tagclock             clock in the tag of the window it is run from
-          Ask                  acme tag command: send the message to Claude
-          Chat                 acme tag command: add a new "─── you ───" marker
-          claude-say           write a reply into /+claude
-          claude-wait          wait for a message from /+claude; print it
-          claudewin.rc         shared functions, sourced by the four above
+          Claudewin            a Claude session in an acme window (claudefs runs it)
           Refs                 plumb every path / man reference on stdin (acme: >Refs)
       launchd/plan9.plumber.plist   macOS: start the plumber at login (linked by hand)
       launchd/plan9.claudefs.plist  macOS: start claudefs at login
@@ -34,9 +30,6 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
       .claude/skills/plan9/         Claude Code skill: an overview of this setup (~/.claude/skills)
       CLAUDE.md, plan9-setup.md     docs; not stowed
       .stow-local-ignore            keeps the docs, launchd/ and systemd/ out of ~
-
-The scripts in bin/rc source `claudewin.rc` from their own directory
-(`` . `{dirname $0}^/claudewin.rc ``), so they must stay together.
 
 ## Setting up a machine
 
@@ -54,7 +47,8 @@ The scripts in bin/rc source `claudewin.rc` from their own directory
    $PLAN9/bin goes LAST: it contains Plan 9 versions of cat, sed, tr,
    grep, man and so on that behave differently from the system ones.
    acme and the plumber inherit this PATH, which is how a middle-click
-   on Ask finds ~/bin/rc/Ask.
+   on Claudewin finds ~/bin/rc/Claudewin. (macOS file names ignore case:
+   a script named Claude would lose to the claude CLI, earlier in PATH.)
 
 3. Stow into ~:
 
@@ -96,13 +90,17 @@ The scripts in bin/rc source `claudewin.rc` from their own directory
 6. Start acme after the plumber with `arun`. It uses GoMono for both
    fonts (macOS: `brew install --cask font-go`) and passes any other
    arguments on to acme, e.g. `arun -l ~/lib/acme.dump`. acme.layout and
-   acme.dump hard-code /Users/kris paths; adjust on Linux.
+   acme.dump hard-code /Users/kris paths; adjust on Linux. arun does
+   not mount acme (acme -m): acme stats a mount point when it lists the
+   directory holding it, so a look at /n would wait on acme itself
+   through 9pfuse and deadlock. Use `9p ls acme`, `9p read acme/index`.
 
 ## claudefs: Claude sessions as files
 
 claudefs (source and full docs: ~/src/fileseverywhere/claudefs) is a
-9P server that serves Claude Code's sessions as /n/claude/index and
-/n/claude/<id>/{title,cwd,transcript,raw}. It posts itself as `claude` in
+9P server that serves Claude Code's sessions: /n/claude/index lists them all,
+/n/claude/clone opens one, and /n/claude/<id>/ exists while one is open
+and runs it (claude -p). It posts itself as `claude` in
 the name space directory, next to acme and plumb.
 
     git clone https://github.com/caymand/fileseverywhere ~/src/fileseverywhere
@@ -115,9 +113,8 @@ Start it at login like the plumber:
     Linux:  ln -s ~/src/dotfiles/plan9/systemd/claudefs.service ~/.config/systemd/user/
             systemctl --user daemon-reload && systemctl --user enable --now claudefs
 
-- It also keeps the acme chat with Claude on disk (/n/claude/<id>/chat,
-  in, out, event); the chat window is only a view of it. See CLAUDE.md.
-- Its own clients (Ask, claude-wait, claude-say) speak 9P to it
+- Claudewin is the acme window onto a session. See CLAUDE.md.
+- Its own clients (Claudewin) speak 9P to it
   (`9p read claude/...`), on macOS and Linux alike (next section).
 - The service runs `claudefs -m /n/claude`, so it also mounts
   itself on /n/claude with 9pfuse, as plan9port's servers do (fontsrv -m,
@@ -126,8 +123,8 @@ Start it at login like the plumber:
   crashed run left when it starts again. Once, as root:
   `sudo mkdir /n && sudo chown $USER /n` (Plan 9 keeps mounted file
   trees in /n); claudefs makes /n/claude itself.
-- acme shows /n/claude like any directory: right-click /n/claude, a
-  session or a file in it. macOS needs macFUSE for the mount, and /n in
+- acme shows /n/claude like any directory: right-click /n/claude, then
+  index; right-click an id there to open it in Claudewin. macOS needs macFUSE for the mount, and /n in
   /etc/synthetic.conf (its / is read-only); the launchd plist does not
   pass -m yet.
 
@@ -149,9 +146,8 @@ through open/read on mounted files; they talk 9P to the server.
   server written later are reached the same way. A server only posts
   its socket; it knows nothing about mounting.
 - Clients: `9p read|write|ls service/path` from rc, the 9pclient
-  library in C (nsmount), 9fans.net/go/plan9/client in Go. Ask,
-  claude-wait and claude-say already work this way, so the same
-  scripts run on macOS and Linux.
+  library in C (nsmount), 9fans.net/go/plan9/client in Go. Claudewin
+  works this way, so the same script runs on macOS and Linux.
 - Starting servers: one plain service per server that should always
   run (launchd on macOS, systemd user units on Linux). It only starts
   the program.

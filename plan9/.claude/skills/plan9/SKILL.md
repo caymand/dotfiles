@@ -1,6 +1,6 @@
 ---
 name: plan9
-description: The user's plan9port setup (acme, plumber, rc) on macOS and Linux, their own 9P file servers in ~/src/fileseverywhere (claudefs, which serves Claude Code sessions and the acme chat as /n/claude, and a planned worktree server), and the acme chat window through which the user talks to Claude. Use when working in acme or plan9port, when a message arrives through claude-wait, when changing ~/src/dotfiles/plan9, plumbing rules or rc scripts, or when building or using these 9P servers.
+description: The user's plan9port setup (acme, plumber, rc) on macOS and Linux, their own 9P file servers in ~/src/fileseverywhere (claudefs, which serves Claude Code sessions and the acme chat as /n/claude, and a planned worktree server), and Claudewin, the acme window in which a Claude session runs. Use when working in acme or plan9port, when changing ~/src/dotfiles/plan9, plumbing rules or rc scripts, or when building or using these 9P servers.
 ---
 
 # The plan9 setup
@@ -11,8 +11,7 @@ the user's own lives in ~/src/dotfiles/plan9 and is stowed into ~ with
 
     lib/      -> ~/lib       profile, env, plumbing, acme.layout, acme.dump
     bin/      -> ~/bin       sh scripts (pdfview)
-    bin/rc/   -> ~/bin/rc    rc scripts: Ask Chat claude-say claude-wait
-                             claudewin.rc Refs arun gitshow Tagclock
+    bin/rc/   -> ~/bin/rc    rc scripts: Claudewin Refs arun gitshow Tagclock
 
 Never put files into $PLAN9. The user writes Danish; code, scripts,
 window labels and docs are in English. Read before changing things:
@@ -33,21 +32,19 @@ Background programs need `</dev/null >/dev/null 2>&1` or the call hangs.
 macOS file names are case-insensitive: a script must not share a name
 with anything in $PLAN9/bin in any case (Clock ran plan9port's clock).
 
-## Talking through acme
+## Claude in acme
 
-The user may write in an acme chat window (<dir>/+claude, its tag
-`Ask Chat /n/claude/<id>/`). The chat itself lives in claudefs, saved on
-disk per session (<id> = $CLAUDE_CODE_SESSION_ID); the window is a
-view and may be closed. The loop:
+`Claudewin` opens a session in an acme window (<dir>/+claude):
+`Claudewin` for a new one in the current directory, `Claudewin <id>` to
+resume (right-click an id, e.g. in /n/claude/index). claudefs runs the
+session (`claude -p`, stream-json) and the window shows
+/n/claude/<id>/out. Tag: Send, Allow, Deny [reason], Stop. Closing the
+window ends the session. A Claude running in such a window is an
+ordinary session: it answers in its replies, nothing else to run.
 
-1. Run `claude-wait` with run_in_background. It reads
-   /n/claude/<id>/event and prints the user's message when they click
-   Ask, or at once if one is unanswered.
-2. On the notification, read the task's output file: that is the message.
-3. Do the work. Answer with `claude-say` (heredoc on stdin), run from
-   the directory commands in the window should run in. Also give a
-   short summary in the terminal.
-4. Start `claude-wait` again. Never two at once.
+A session can open more acme windows, for a drawing, a listing or a
+long answer: `... | plumb -i -d edit -a 'action=showdata filename=<dir>/+<name>'`
+(claudefs tells the sessions it runs, with --append-system-prompt).
 
 ## 9P and acme from scripts
 
@@ -62,10 +59,10 @@ $PLAN9/lib/acme.rc gives rc helpers: newwindow, winname, winctl,
 winwrite, wineventloop. Writing `Mx…` to an event file makes acme run
 the command itself; real clicks cannot be simulated.
 
-acme's built-in commands (Cut Del Delete Dump Edit Exit Font Get ID
-  Incl Indent Kill Load Local Look New Newcol Paste Put Putall Redo Send
-  Snarf Sort Tab Undo Zerox) win over a script of the same name: the chat
-  command is Ask, not Send, because acme's Send just pastes the snarf.
+acme's built-in commands (Send, Get, Del …) win over a script of the
+same name, except in a window whose event file a program reads (win,
+Claudewin): the program gets them first. Never mount acme itself
+(acme -m): it deadlocks when it lists the directory holding the mount.
 
 Plumbing rules are tried in order; rules after `include basic` only see
 what basic did not take. Rules that `plumb start` a command run it in
@@ -85,16 +82,18 @@ papers' words: file server, name space, mount, bind, ctl/clone/event
 files.
 
 claudefs (posted as `claude`, reached as /n/claude) serves Claude Code's
-sessions from ~/.claude/projects and the acme chats:
+sessions from ~/.claude/projects and runs the open ones, /net style:
 
-    /n/claude/index                         one line per session
-    /n/claude/<id>/title cwd transcript raw  read only
-    /n/claude/<id>/chat in out event        the acme chat (see above)
+    /n/claude/index        every session, newest first (* = live)
+    /n/claude/clone        write "resume <id>" | "new <dir>", read the id
+    /n/claude/<id>/        live only: ctl (idle|busy|asking; interrupt, kill)
+                           in, out (waits at the end), perm (allow, deny),
+                           cwd, title, transcript
 
 Started by launchd (plan9.claudefs) or systemd. After changing it:
 `go install .` in ~/src/fileseverywhere/claudefs, then
-`launchctl kickstart -k gui/$(id -u)/plan9.claudefs`. Test a copy with
-`claudefs -s claudetest -c /tmp/x` so the running one is untouched. It
+`systemctl --user restart claudefs` (macOS: `launchctl kickstart -k gui/$(id -u)/plan9.claudefs`). Test a copy with
+`claudefs -s claudetest` so the running one is untouched. It
 runs as `claudefs -m /n/claude`, a mounted directory that acme, ls and
 grep open directly (macOS: needs macFUSE).
 

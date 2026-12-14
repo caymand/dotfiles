@@ -18,6 +18,12 @@ plumb start mpv $file
 
 include basic
 
+# en Claude-sessions id, fx i /n/claude/index: åbn sessionen i acme med Claudewin.
+# Står før git-hash-reglen, som ellers ville tage den første del af id'en.
+type is text
+data matches '[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+'
+plumb start Claudewin $0
+
 # git-hash (7 eller flere hex-tegn): vis commit i acme med gitshow. Står efter basic,
 # så en fil eller et ord, basic kender, vinder. gitshow afviser hashes, der ikke
 # er en commit i repoet for vinduets mappe ($wdir).
