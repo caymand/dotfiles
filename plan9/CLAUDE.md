@@ -82,7 +82,7 @@ with a timeout.
   them first (win's and Claudewin's Send).
 - Never mount acme itself (acme -m): acme stats a mount point when it
   lists the directory holding it, so it deadlocks on its own 9pfuse.
-- More pitfalls (plumber before acme, fonts, sam FIFO, Ghostscript):
+- More pitfalls (plumber restarts, fonts, sam FIFO, Ghostscript):
   plan9-setup.md, "Notes".
 
 ## claudefs

@@ -9,6 +9,9 @@ PartOf=graphical-session.target
 [Service]
 Environment=PLAN9=%h/plan9
 Environment=PATH=%h/bin:%h/bin/rc:%h/plan9/bin:/usr/local/bin:/usr/bin:/bin
+# Web links: basic's rule starts $PLAN9/bin/web, which runs $BROWSER (firefox
+# if unset). xdg-open opens the desktop's default browser.
+Environment=BROWSER=xdg-open
 ExecStart=%h/plan9/bin/plumber -f
 Restart=on-failure
 RestartSec=2

@@ -12,7 +12,8 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
         env                    environment for plan9 tools only: EDITOR=editinacme, ~/go/bin
         profile                rc login profile (rc -l): reads env; prompt = current dir
         plumbing               plumbing rules: editor=acme, PDFs to pdfview, video to mpv,
-                               include basic, git hashes to gitshow
+                               include basic (web links: $BROWSER, set in plumber.service),
+                               Claude session ids to Claudewin, git hashes to gitshow
         acme.layout            hand-written layout and font: acme -l ~/lib/acme.layout
         acme.dump              saved acme state: acme -l ~/lib/acme.dump
       bin/          -> ~/bin   scripts that are not rc (sh and so on)
@@ -87,7 +88,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
    to editinacme, but only for rc and acme (arun and profile read it);
    zsh is not affected. Close the window (Del) to finish the edit.
 
-6. Start acme after the plumber with `arun`. It uses GoMono for both
+6. Start acme with `arun`. It uses GoMono for both
    fonts (macOS: `brew install --cask font-go`) and passes any other
    arguments on to acme, e.g. `arun -l ~/lib/acme.dump`. acme.layout and
    acme.dump hard-code /Users/kris paths; adjust on Linux. arun does
@@ -204,8 +205,9 @@ does not follow symlinks.
 
 - plan9port's `page` cannot render PDFs with Ghostscript 10+ (gs removed
   putdeviceprops). PDFs go to pdfview; page is still used for images.
-- The plumber must run before acme starts: acme connects to it only at
-  startup. Update the rules of a running plumber with
+- acme reconnects to the plumber every 2 seconds (plumbthread in
+  acme/look.c), so the plumber can be restarted, or start after acme,
+  without restarting acme. Update the rules of a running plumber with
   `cat $HOME/lib/plumbing | 9p write plumb/rules`.
 - acme ignores $font. Fonts come from -f/-F, but with -l lines 2-3 of
   the loaded file win over -f/-F, so `arun -l file` uses the file's fonts.
