@@ -14,6 +14,9 @@ Environment=PATH=%h/bin:%h/bin/rc:%h/plan9/bin:/usr/local/bin:/usr/bin:/bin
 Environment=BROWSER=browser
 ExecStart=%h/plan9/bin/plumber -f
 Restart=on-failure
+# Programs the plumber starts (Claudewin, gitshow, mpv, the browser) are the
+# user's, not part of the service: a restart stops only the plumber.
+KillMode=process
 RestartSec=2
 
 [Install]
