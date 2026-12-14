@@ -5,7 +5,8 @@
 # claudefs runs the session (/n/claude/<id>/); this is only the window onto it,
 # the way adict is a window onto dict:
 #
-#	body     /n/claude/<id>/out, as it grows
+#	body     /n/claude/<id>/out, as it grows; the window is dirty while
+#	         Claude works or you have unsent text, clean when it is your turn
 #	Send     the text after the last ─── you ─── goes to in
 #	Allow    allows the waiting permission question (perm)
 #	Deny     denies it; "Deny reason" passes the reason on to Claude
@@ -64,7 +65,13 @@ newwindow
 winname $dir/+claude
 winctl cleartag
 echo -n ' Send Allow Deny Stop /n/claude/'$id'/' | winwrite tag
-9p read claude/$id/out | winwrite body &
+# out into the body. The window is dirty while Claude works (or holds text you
+# have not sent) and clean when the turn is over: the you marker ends a turn,
+# so after it is in the body, mark the window clean.
+9p read claude/$id/out | awk -v body'='acme/$winid/body -v ctl'='acme/$winid/ctl '
+	{ print | ("9p write " body); fflush("") }
+	$0 == "─── you ───" { close("9p write " body); system("echo clean | 9p write " ctl) }
+' &
 
 # the message: from the line after the last you marker to the end
 addr='$-/^─── you ───$/+1,$'
