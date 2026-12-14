@@ -18,6 +18,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
         acme.dump              saved acme state: acme -l ~/lib/acme.dump
       bin/          -> ~/bin   scripts that are not rc (sh and so on)
         pdfview                open PDF/PS in the system viewer (Preview / xdg-open)
+        browser                $BROWSER for the plumber's web links: xdg-open with system tools first
         rc/         -> ~/bin/rc   rc scripts
           arun                 start acme (reads ~/lib/env) with GoMono; extra args go to acme
           gitshow              show a git commit in acme (the plumbing rule for hashes)

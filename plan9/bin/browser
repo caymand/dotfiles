@@ -1,0 +1,8 @@
+#!/bin/sh
+# browser url...: åbn i skrivebordets standardbrowser. Er $BROWSER for
+# $PLAN9/bin/web, som plumberen kører for web-links (plumber.service).
+# Plumberen har Plan 9's værktøjer først i PATH, og så regner xdg-mime forkert
+# (Plan 9's tr); xdg-open bruger selv $BROWSER, så den må ikke være sat her.
+PATH=/usr/local/bin:/usr/bin:/bin:$PATH
+unset BROWSER
+exec xdg-open "$@"
