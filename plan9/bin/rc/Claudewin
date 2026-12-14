@@ -5,8 +5,7 @@
 # claudefs runs the session (/n/claude/<id>/); this is only the window onto it,
 # the way adict is a window onto dict:
 #
-#	body     /n/claude/<id>/out, as it grows; the window is dirty while
-#	         Claude works or you have unsent text, clean when it is your turn
+#	body     /n/claude/<id>/out, as it grows
 #	Send     the text after the last ─── you ─── goes to in
 #	Allow    allows the waiting permission question (perm)
 #	Deny     denies it; "Deny reason" passes the reason on to Claude
@@ -34,8 +33,7 @@ tmp=/tmp/Claudewin.$pid
 mkfifo $tmp.hold
 
 # 9p rdwr holds clone open, and so the session, until cat reaches the end of
-# the fifo: when the event loop below, which holds its write end, is over.
-# Only the loop holds it, so no other process can keep the session alive.
+# the fifo: when acmeevent, which holds its write end, ends with the window.
 { echo $req; cat $tmp.hold } | 9p rdwr claude/clone >$tmp.id >[2=1] &
 
 # Leaving before the loop opened the fifo: open and close it, so cat ends.
@@ -65,13 +63,7 @@ newwindow
 winname $dir/+claude
 winctl cleartag
 echo -n ' Send Allow Deny Stop /n/claude/'$id'/' | winwrite tag
-# out into the body. The window is dirty while Claude works (or holds text you
-# have not sent) and clean when the turn is over: the you marker ends a turn,
-# so after it is in the body, mark the window clean.
-9p read claude/$id/out | awk -v body'='acme/$winid/body -v ctl'='acme/$winid/ctl '
-	{ print | ("9p write " body); fflush("") }
-	$0 == "─── you ───" { close("9p write " body); system("echo clean | 9p write " ctl) }
-' &
+9p read claude/$id/out | winwrite body &
 
 # the message: from the line after the last you marker to the end
 addr='$-/^─── you ───$/+1,$'
@@ -106,5 +98,8 @@ fn event {
 		winwriteevent $*
 	}
 }
+# wineventloop, with acmeevent holding the fifo.
+# NOTE(k): not { wineventloop } >[9]fifo: rc then breaks every pipe and `{}
+# inside the event handlers.
 looping=yes
-{ wineventloop } >[9]$tmp.hold
+. <{winread event >[2]/dev/null | acmeevent >[9]$tmp.hold}
