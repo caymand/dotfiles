@@ -21,7 +21,6 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
           arun                 start acme (reads ~/lib/env) with GoMono; extra args go to acme
           gitshow              show a git commit in acme (the plumbing rule for hashes)
           Tagclock             clock in the tag of the window it is run from
-          cfs                  show claudefs (/claude) in acme on macOS (see below)
           Ask                  acme tag command: send the message to Claude
           Chat                 acme tag command: add a new "─── you ───" marker
           claude-say           write a reply into /+claude
@@ -102,23 +101,85 @@ The scripts in bin/rc source `claudewin.rc` from their own directory
 ## claudefs: Claude sessions as files
 
 claudefs (source and full docs: ~/src/fileseverywhere/claudefs) is a
-9P server that serves Claude Code's sessions as /claude/index and
-/claude/<id>/{title,cwd,transcript,raw}. It posts itself as `claude` in
+9P server that serves Claude Code's sessions as /n/claude/index and
+/n/claude/<id>/{title,cwd,transcript,raw}. It posts itself as `claude` in
 the name space directory, next to acme and plumb.
 
     git clone https://github.com/caymand/fileseverywhere ~/src/fileseverywhere
     cd ~/src/fileseverywhere/claudefs && go install .
-    ln -s ~/src/dotfiles/plan9/launchd/plan9.claudefs.plist ~/Library/LaunchAgents/
-    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/plan9.claudefs.plist
 
-- It also keeps the acme chat with Claude on disk (/claude/<id>/chat,
+Start it at login like the plumber:
+
+    macOS:  ln -s ~/src/dotfiles/plan9/launchd/plan9.claudefs.plist ~/Library/LaunchAgents/
+            launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/plan9.claudefs.plist
+    Linux:  ln -s ~/src/dotfiles/plan9/systemd/claudefs.service ~/.config/systemd/user/
+            systemctl --user daemon-reload && systemctl --user enable --now claudefs
+
+- It also keeps the acme chat with Claude on disk (/n/claude/<id>/chat,
   in, out, event); the chat window is only a view of it. See CLAUDE.md.
-- macOS cannot mount 9P, so it is read with `9p read claude/...`, and in
-  acme with `cfs`: right-click a /claude/... path, or a file name inside a
-  /claude window, and the plumbing rules run cfs, which shows it in a
-  window named after the path. `cfs` alone opens /claude/.
-- Linux: mount it on /claude (9pfuse or `mount -t 9p`, see its README)
-  and it is a plain directory; the cfs rules are then not used.
+- Its own clients (Ask, claude-wait, claude-say) speak 9P to it
+  (`9p read claude/...`), on macOS and Linux alike (next section).
+- The service runs `claudefs -m /n/claude`, so it also mounts
+  itself on /n/claude with 9pfuse, as plan9port's servers do (fontsrv -m,
+  acme -m). /n/claude is then a directory: ls, grep and acme open it
+  directly. claudefs unmounts when it is stopped and clears a mount a
+  crashed run left when it starts again. Once, as root:
+  `sudo mkdir /n && sudo chown $USER /n` (Plan 9 keeps mounted file
+  trees in /n); claudefs makes /n/claude itself.
+- acme shows /n/claude like any directory: right-click /n/claude, a
+  session or a file in it. macOS needs macFUSE for the mount, and /n in
+  /etc/synthetic.conf (its / is read-only); the launchd plist does not
+  pass -m yet.
+
+## File servers: programs speak 9P
+
+This is how plan9port itself is meant to be used (intro(4)): Unix has
+no mount driver and no private name spaces, so 9P clients do not go
+through open/read on mounted files; they talk 9P to the server.
+
+    9p read claude/index           a program (9p, a script, a Go
+        |                          client, acme, plumber, fontsrv)
+        |  9P messages             dials the server itself
+    $NAMESPACE/claude              Unix socket: the server's post,
+        |                          the plan9port version of /srv/claude
+    claudefs                       answers the 9P messages
+
+- The name space directory (`namespace`, /tmp/ns.$USER.$DISPLAY) is
+  the name space: one socket per server. plumb, acme, claude and any
+  server written later are reached the same way. A server only posts
+  its socket; it knows nothing about mounting.
+- Clients: `9p read|write|ls service/path` from rc, the 9pclient
+  library in C (nsmount), 9fans.net/go/plan9/client in Go. Ask,
+  claude-wait and claude-say already work this way, so the same
+  scripts run on macOS and Linux.
+- Starting servers: one plain service per server that should always
+  run (launchd on macOS, systemd user units on Linux). It only starts
+  the program.
+- Remote servers enter the same name space and then look local:
+  `srv tcp!host name` (srv(4)) dials a 9P server and posts it;
+  `import -s claude host` (import(4)) brings a plan9port service from
+  another machine over ssh; `9import` does it from a Plan 9 exportfs.
+  Where a server runs does not matter to its clients.
+
+Limits:
+
+- acme and Unix programs (ls, grep, also plan9port's: lib9 opens files
+  with Unix open) do not speak 9P. For them a server is mounted, as a
+  layer on top: the server mounts itself with `-m mtpt`, which runs
+  9pfuse on its own socket (post9pservice in src/lib9/post9p.c; plan9port's
+  servers, claudefs too). 9pfuse needs no root. It does not notice
+  by itself that the server is gone (on Linux only at the next access),
+  so a server that mounts itself also unmounts when it stops. Russ Cox has said plan9port works better with FUSE
+  than with the kernel's 9p module, which needs root.
+- Fonts are a special case, not 9P: libdraw's openfont opens
+  /mnt/font/... and, if that fails, runs `fontsrv -pp path` and reads
+  its output (src/libdraw/openfont.c). `fontsrv -m /mnt/font` makes it a
+  real directory.
+- A cpu server (running programs elsewhere that see this machine's
+  files, screen and plumber, /mnt/term) needs private name spaces, so
+  plan9port cannot do it. That is Plan 9 / 9front with drawterm.
+  The nearest here: ssh, with `import -x` to lend the remote side the
+  local plumber (see the example in import(4)).
 
 ## acme.dump
 

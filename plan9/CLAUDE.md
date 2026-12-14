@@ -30,14 +30,14 @@ The user can chat with Claude from an acme window instead of the
 terminal. The chat is kept by claudefs, on disk, per Claude Code
 session ($CLAUDE_CODE_SESSION_ID):
 
-    /claude/<id>/chat     the whole chat (~/.local/state/claudefs/<id>.chat)
-    /claude/<id>/in       Ask writes the user's message here
-    /claude/<id>/out      claude-say writes Claude's reply here
-    /claude/<id>/event    claude-wait reads here: it waits for an unanswered message
+    /n/claude/<id>/chat     the whole chat (~/.local/state/claudefs/<id>.chat)
+    /n/claude/<id>/in       Ask writes the user's message here
+    /n/claude/<id>/out      claude-say writes Claude's reply here
+    /n/claude/<id>/event    claude-wait reads here: it waits for an unanswered message
 
-The window (named <dir>/+claude, tag `Ask Chat /claude/<id>/`) is only
+The window (named <dir>/+claude, tag `Ask Chat /n/claude/<id>/`) is only
 a view of the chat: closing it loses nothing, and claude-wait,
-claude-say or right-clicking /claude/<id>/chat opens it again. The
+claude-say or right-clicking /n/claude/<id>/chat opens it again. The
 conversation is separated by marker lines:
 
     ─── you ───        the user writes below this
@@ -50,7 +50,7 @@ the message waits there even if Claude is not listening.
 Claude's loop:
 
 1. Run `claude-wait` as a background Bash command (run_in_background).
-   It reads /claude/<id>/event: if a message is unanswered it prints it
+   It reads /n/claude/<id>/event: if a message is unanswered it prints it
    at once, otherwise it waits until the user clicks Ask.
 2. When notified, read the task's output file: that is the user's
    message. Treat it like a message typed in the terminal. Empty output
@@ -95,8 +95,11 @@ posts `claude` in the name space directory:
     9p read claude/index                 one line per session
     9p read claude/<id>/transcript       a conversation as text
 
-In acme on macOS `cfs` and the plumbing rules show /claude paths in
-windows; on Linux /claude is mounted. After changing the code:
+Its own clients speak 9P to it (see plan9-setup.md, "File servers:
+programs speak 9P"). It also mounts itself on /n/claude
+(`claudefs -m /n/claude`, through 9pfuse), so acme, ls and grep open it
+like any directory (macOS: needs macFUSE).
+After changing the code:
 `go install .` in that directory, then
 `launchctl kickstart -k gui/$(id -u)/plan9.claudefs`. Test a copy with
 `claudefs -s claudetest` so the running one is not disturbed.

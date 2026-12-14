@@ -1,8 +1,8 @@
-# fælles funktioner for Ask, Chat, claude-say, claude-wait og cfs
+# fælles funktioner for Ask, Chat, claude-say og claude-wait
 #
 # Chatten ligger i claudefs og på disk: claude/<id>/chat. Vinduet /+claude er
-# en visning af den, så det kan lukkes uden at noget går tabt; cfs eller
-# claude-say/claude-wait åbner det igen. Tagget indeholder /claude/<id>/, så
+# en visning af den, så det kan lukkes uden at noget går tabt;
+# claude-say/claude-wait åbner det igen. Tagget indeholder /n/claude/<id>/, så
 # Ask ved, hvilken session vinduet hører til.
 #
 #   ─── you ───      brugeren skriver herunder
@@ -16,23 +16,23 @@ claudemark='─── claude ───'
 
 # tagid: sessionens id fra tagget på vinduet $winid
 fn tagid {
-	9p read acme/$winid/tag | awk '{ if(match($0, "/claude/[^/ ]+/")) print substr($0, RSTART+8, RLENGTH-9) }'
+	9p read acme/$winid/tag | awk '{ if(match($0, "/n/claude/[^/ ]+/")) print substr($0, RSTART+10, RLENGTH-11) }'
 }
 
 # claudewin id: find chatvinduet for session id, eller opret det ud fra
 # claude/<id>/chat. Sætter winid, og created=1 hvis det blev oprettet.
 fn claudewin {
 	created=()
-	winid=`{9p read acme/index | awk -v t='/claude/'^$1^'/' '$6 ~ /\/\+claude$/ && index($0, t) {print $1; exit}'}
+	winid=`{9p read acme/index | awk -v t='/n/claude/'^$1^'/' '$6 ~ /\/\+claude$/ && index($0, t) {print $1; exit}'}
 	if(~ $#winid 0){
 		newwindow
 		winname /+claude
 		winctl cleartag
-		echo -n ' Ask Chat /claude/'^$1^'/' | winwrite tag
+		echo -n ' Ask Chat /n/claude/'^$1^'/' | winwrite tag
 		chat=`''{9p read claude/$1/chat >[2]/dev/null}
 		if(~ $chat ''){
 			{ echo 'Write below the marker and middle-click Ask. Chat starts a new message.'
-			  echo 'The chat is kept in /claude/'^$1^'/chat: closing this window loses nothing.'
+			  echo 'The chat is kept in /n/claude/'^$1^'/chat: closing this window loses nothing.'
 			  echo; echo $marker } | winwrite body
 		}
 		if not{

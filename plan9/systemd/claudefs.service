@@ -1,8 +1,11 @@
 [Unit]
-Description=claudefs: Claude Code sessions as a 9P file server
+Description=claudefs: Claude Code sessions as a 9P file server, mounted on /n/claude
 
 [Service]
-ExecStart=%h/go/bin/claudefs
+# -m runs 9pfuse (in $PLAN9/bin), which needs fusermount (/usr/bin).
+Environment=PLAN9=%h/plan9
+Environment=PATH=%h/plan9/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/go/bin/claudefs -m /n/claude
 Restart=on-failure
 
 [Install]

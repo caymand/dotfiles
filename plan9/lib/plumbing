@@ -18,18 +18,6 @@ plumb start mpv $file
 
 include basic
 
-# claudefs (/claude) på macOS, hvor 9P ikke kan mountes: vis med cfs.
-# Står efter basic, så på Linux, hvor /claude er mountet, åbner acme selv filerne.
-type is text
-data matches '/claude(/[a-zA-Z0-9_.\-]+)*/?'
-plumb start cfs $0
-
-# et filnavn i et /claude-vindue, fx "transcript" i /claude/<id>/
-type is text
-wdir matches '/claude(/.*)?'
-data matches '[a-zA-Z0-9_.\-]+/?'
-plumb start cfs $wdir/$0
-
 # git-hash (7 eller flere hex-tegn): vis commit i acme med gitshow. Står efter basic,
 # så en fil eller et ord, basic kender, vinder. gitshow afviser hashes, der ikke
 # er en commit i repoet for vinduets mappe ($wdir).
