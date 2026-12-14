@@ -38,7 +38,7 @@ with anything in $PLAN9/bin in any case (Clock ran plan9port's clock).
 `Claudewin` for a new one in the current directory, `Claudewin <id>` to
 resume (right-click an id, e.g. in /n/claude/index). claudefs runs the
 session (`claude -p`, stream-json) and the window shows
-/n/claude/<id>/out. Tag: Send, Allow, Deny [reason], Stop. Closing the
+/n/claude/<id>/out. Tag: Send, Allow, Deny [reason], Stop, Done (mark clean). Closing the
 window ends the session. A Claude running in such a window is an
 ordinary session: it answers in its replies, nothing else to run.
 

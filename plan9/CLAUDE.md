@@ -44,7 +44,8 @@ far, then the conversation as it goes, between marker lines:
 
 Tag commands: Send (the text after the last you marker goes to in),
 Allow / Deny (the waiting permission question; "Deny reason" passes a
-reason to Claude), Stop (interrupt). Closing the window ends the
+reason to Claude), Stop (interrupt), Done (marks the window clean, so
+Exit does not call it modified; it clears undo). Closing the window ends the
 session: Claudewin holds clone open, as a /net conversation lives while
 its ctl is open. Claudewin reads the window's event file, so acme
 passes it Send too (as with win); in a window no program reads, acme's

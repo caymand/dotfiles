@@ -10,6 +10,8 @@
 #	Allow    allows the waiting permission question (perm)
 #	Deny     denies it; "Deny reason" passes the reason on to Claude
 #	Stop     interrupts Claude (ctl)
+#	Done     marks the window clean, so Exit does not call it modified;
+#	         Claude writing again, or your typing, makes it dirty again
 #
 # The session lives while this script holds claude/clone open, as a /net
 # conversation lives while its ctl is open: closing the window ends it.
@@ -62,7 +64,7 @@ dir=`{9p read claude/$id/cwd}
 newwindow
 winname $dir/+claude
 winctl cleartag
-echo -n ' Send Allow Deny Stop /n/claude/'$id'/' | winwrite tag
+echo -n ' Send Allow Deny Stop Done /n/claude/'$id'/' | winwrite tag
 9p read claude/$id/out | winwrite body &
 
 # the message: from the line after the last you marker to the end
@@ -86,6 +88,8 @@ fn event {
 			echo allow | 9p write claude/$id/perm
 		case Deny*
 			echo deny `{echo $9 | sed 's/^Deny//'} $10 | 9p write claude/$id/perm
+		case Done
+			winctl clean
 		case Stop
 			echo interrupt | 9p write claude/$id/ctl
 		case Del Delete
