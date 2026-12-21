@@ -1,0 +1,10 @@
+#!/bin/sh
+# sysopen file...: åbn med skrivebordets standardprogram: open på macOS,
+# xdg-open ellers. Plumberen bruger den til billeder (lib/plumbing).
+# Plumberen har Plan 9's værktøjer først i PATH, og så regner xdg-mime forkert
+# (Plan 9's tr): systemets værktøjer skal stå først.
+PATH=/usr/local/bin:/usr/bin:/bin:$PATH
+case `uname` in
+Darwin)	exec open "$@" ;;
+*)	for f in "$@"; do xdg-open "$f" >/dev/null 2>&1 & done ;;
+esac

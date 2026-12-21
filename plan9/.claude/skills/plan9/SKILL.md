@@ -10,7 +10,7 @@ the user's own lives in ~/src/dotfiles/plan9 and is stowed into ~ with
 `cd ~/src/dotfiles && stow --no-folding -R -t ~ plan9`:
 
     lib/      -> ~/lib       profile, env, plumbing, acme.layout, acme.dump
-    bin/      -> ~/bin       sh scripts (pdfview)
+    bin/      -> ~/bin       sh scripts (pdfview, sysopen)
     bin/rc/   -> ~/bin/rc    rc scripts: Claudewin Refs arun gitshow Tagclock
 
 Never put files into $PLAN9. The user writes Danish; code, scripts,

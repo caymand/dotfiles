@@ -12,15 +12,22 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
         env                    environment for plan9 tools only: EDITOR=editinacme, ~/go/bin
         profile                rc login profile (rc -l): reads env; prompt = current dir
         plumbing               plumbing rules: editor=acme, PDFs to pdfview, video to mpv,
+                               images to sysopen,
                                include basic (web links: $BROWSER, set in plumber.service),
                                Claude session ids to Claudewin, git hashes to gitshow
         acme.layout            hand-written layout and font: acme -l ~/lib/acme.layout
         acme.dump              saved acme state: acme -l ~/lib/acme.dump
       bin/          -> ~/bin   scripts that are not rc (sh and so on)
         pdfview                open PDF/PS in the system viewer (Preview / xdg-open)
+        sysopen                open a file in its default app (open / xdg-open)
         browser                $BROWSER for the plumber's web links: xdg-open with system tools first
+        p9font2ttf             Plan 9 bitmap .font -> traced TrueType (uv script: fonttools,
+                               potracer); lucsans built with it lives in
+                               ~/.local/share/fonts/lucsans-plan9, as
+                               /mnt/font/LucidaSansPlan9-{Regular,Bold,Italic}/. The B&H
+                               licence forbids redistribution: keep the .ttf files out of git
         rc/         -> ~/bin/rc   rc scripts
-          arun                 start acme (reads ~/lib/env) with GoMono; extra args go to acme
+          arun                 start acme (reads ~/lib/env) with GoMono; optional size first (arun 14), the rest go to acme
           gitshow              show a git commit in acme (the plumbing rule for hashes)
           Tagclock             clock in the tag of the window it is run from
           Claudewin            a Claude session in an acme window (claudefs runs it)
@@ -65,7 +72,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
 
 4. Plumber at login. The paths in both files are hard-coded (/Users/kris
    in the plist); fix them first. Both set PATH so that the plumber can
-   start ~/bin/pdfview.
+   start ~/bin/pdfview and ~/bin/sysopen.
    - macOS:
 
          ln -s ~/src/dotfiles/plan9/launchd/plan9.plumber.plist ~/Library/LaunchAgents/
@@ -90,8 +97,10 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
    zsh is not affected. Close the window (Del) to finish the edit.
 
 6. Start acme with `arun`. It uses GoMono for both
-   fonts (macOS: `brew install --cask font-go`) and passes any other
-   arguments on to acme, e.g. `arun -l ~/lib/acme.dump`. acme.layout and
+   fonts (macOS: `brew install --cask font-go`), at 11 points or the
+   size given as the first argument (`arun 14`), and passes any other
+   arguments on to acme, e.g. `arun 14 -l ~/lib/acme.dump` (but -l's
+   file sets its own fonts, see Notes). acme.layout and
    acme.dump hard-code /Users/kris paths; adjust on Linux. arun does
    not mount acme (acme -m): acme stats a mount point when it lists the
    directory holding it, so a look at /n would wait on acme itself
@@ -205,7 +214,7 @@ does not follow symlinks.
 ## Notes
 
 - plan9port's `page` cannot render PDFs with Ghostscript 10+ (gs removed
-  putdeviceprops). PDFs go to pdfview; page is still used for images.
+  putdeviceprops). PDFs go to pdfview, images to sysopen.
 - acme reconnects to the plumber every 2 seconds (plumbthread in
   acme/look.c), so the plumber can be restarted, or start after acme,
   without restarting acme. Update the rules of a running plumber with
