@@ -27,7 +27,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
                                /mnt/font/LucidaSansPlan9-{Regular,Bold,Italic}/. The B&H
                                licence forbids redistribution: keep the .ttf files out of git
         rc/         -> ~/bin/rc   rc scripts
-          arun                 start acme (reads ~/lib/env) with GoMono; optional size first (arun 14), the rest go to acme
+          arun                 start acme (reads ~/lib/env): GoMono, Lucida Grande on macOS; optional size first (arun 14), the rest go to acme
           gitshow              show a git commit in acme (the plumbing rule for hashes)
           Tagclock             clock in the tag of the window it is run from
           Claudewin            a Claude session in an acme window (claudefs runs it)
@@ -96,11 +96,13 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
    to editinacme, but only for rc and acme (arun and profile read it);
    zsh is not affected. Close the window (Del) to finish the edit.
 
-6. Start acme with `arun`. It uses GoMono for both
-   fonts (macOS: `brew install --cask font-go`), at 11 points or the
-   size given as the first argument (`arun 14`), and passes any other
-   arguments on to acme, e.g. `arun 14 -l ~/lib/acme.dump` (but -l's
-   file sets its own fonts, see Notes). acme.layout and
+6. Start acme with `arun`. It uses GoMono for the fixed font
+   (macOS: `brew install --cask font-go`) and, on macOS, Lucida Grande
+   (a system font) for the variable one; GoMono for both elsewhere. The
+   size is 13 points on macOS and 11 elsewhere, or the size given as the
+   first argument (`arun 14`); any other arguments go on to acme
+   (`arun 14 -l ~/lib/acme.dump`, but -l's file sets its own fonts,
+   see Notes). acme.layout and
    acme.dump hard-code /Users/kris paths; adjust on Linux. arun does
    not mount acme (acme -m): acme stats a mount point when it lists the
    directory holding it, so a look at /n would wait on acme itself

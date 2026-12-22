@@ -1,7 +1,8 @@
 #!/usr/bin/env rc
-# arun [acme args]: start acme with GoMono as both the variable and the fixed font,
-# size 13 on macOS and 11 elsewhere.
-# Extra arguments go to acme, e.g. arun -l $home/lib/acme.dump.
+# arun [acme args]: start acme with GoMono as the fixed font and, on macOS,
+# Lucida Grande as the variable font (GoMono elsewhere); size 13 on macOS
+# and 11 elsewhere, or the size given first: arun 14.
+# Extra arguments go to acme, e.g. arun 14 -l $home/lib/acme.dump.
 # NOTE(k): with -l, lines 2-3 of the loaded file override -f/-F.
 # NOTE(k): no -m (mount acme with 9pfuse). acme stats a mount point whenever it
 # lists the directory holding it, so with /n/acme any look at /n (e.g. opening
@@ -12,7 +13,14 @@
 . $home/lib/env
 
 size=11
-if(~ `{uname} Darwin)
+var=GoMono
+if(~ `{uname} Darwin){
 	size=13
-font=/mnt/font/GoMono/^$size^a/font
-exec acme -f $font -F $font $*
+	var=LucidaGrande
+}
+if(~ $1 [0-9] [0-9][0-9] [0-9][0-9][0-9]){
+	size=$1
+	shift
+}
+fixed=/mnt/font/GoMono/^$size^a/font
+exec acme -f /mnt/font/$var/^$size^a/font -F $fixed $*
