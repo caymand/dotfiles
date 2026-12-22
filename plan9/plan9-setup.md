@@ -201,12 +201,12 @@ with a plain file.
 
 ## Plan 9 manual section 5 (9P)
 
-~/src/fileseverywhere is a 9P/Plan 9 reading guide with papers in docs/.
+~/brain/plan9 is a 9P/Plan 9 reading guide with papers in docs/.
 Link its section 5 into plan9port so walk(5), read(5) and so on plumb
 into acme:
 
     mkdir $PLAN9/man/man5
-    ln -s ~/src/fileseverywhere/docs/plan9/sys/man/5/* $PLAN9/man/man5/
+    ln -s ~/brain/plan9/docs/plan9/sys/man/5/* $PLAN9/man/man5/
 
 It has to be a real directory of linked files: plan9port's `test -d`
 does not follow symlinks.

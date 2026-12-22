@@ -18,7 +18,7 @@ window labels and docs are in English. Read before changing things:
 
 - ~/src/dotfiles/plan9/CLAUDE.md         rules and the chat loop in detail
 - ~/src/dotfiles/plan9/plan9-setup.md    layout, installing, pitfalls
-- ~/src/fileseverywhere/README.md        the user's 9P / Plan 9 reading guide
+- ~/brain/plan9/README.md                the user's 9P / Plan 9 reading guide (papers in docs/)
 - ~/src/fileseverywhere/claudefs/README.md  claudefs: design, name space, next steps
 
 ## Running plan9port from Bash
