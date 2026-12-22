@@ -29,6 +29,13 @@ dst is image
 arg isfile	$data
 plumb start sysopen $data
 
+# ~/sti, $HOME/sti eller $home/sti (evt. med :adresse): rc udvider $home, og den
+# fulde sti plumbes igen, så basic åbner den. Plumber kender ikke miljøvariabler
+# selv; i '...' lader plumber $home stå, så rc får den; '' er et ' til rc.
+type is text
+data matches '(~|\$(HOME|home))(/[a-zA-Z¡-￿0-9_\-./@]*)?(:[a-zA-Z¡-￿0-9_\-./@$#,+*?]+)?'
+plumb start rc -c 'plumb -w '''$wdir''' $home^'''$3$4''''
+
 include basic
 
 # en Claude-sessions id, fx i /n/claude/index: åbn sessionen i acme med Claudewin.

@@ -12,7 +12,7 @@ untouched checkout in `~/plan9` ($PLAN9). Nothing from here is put into it.
         env                    environment for plan9 tools only: EDITOR=editinacme, ~/go/bin
         profile                rc login profile (rc -l): reads env; prompt = current dir
         plumbing               plumbing rules: editor=acme, PDFs to pdfview, video to mpv,
-                               images to sysopen,
+                               images to sysopen, ~ and $home paths expanded,
                                include basic (web links: $BROWSER, set in plumber.service),
                                Claude session ids to Claudewin, git hashes to gitshow
         acme.layout            hand-written layout and font: acme -l ~/lib/acme.layout
