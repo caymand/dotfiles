@@ -5,21 +5,26 @@
 # claudefs runs the session (/n/claude/<id>/); this is only the window onto it,
 # the way adict is a window onto dict:
 #
-#	body     /n/claude/<id>/out, as it grows
-#	Send     the text after the last ─── you ─── goes to in
+#	body     /n/claude/<id>/out, as it grows, above the window's own last
+#	         ─── you ─── line; below that line is yours to write in, also
+#	         while Claude works
+#	Send     the text below the last ─── you ─── goes to in; sent while
+#	         Claude works, claudefs queues it for the end of the turn
 #	Allow    allows the waiting permission question (perm)
 #	Deny     denies it; "Deny reason" passes the reason on to Claude
 #	Stop     interrupts Claude (ctl)
+#	Jobs     shows <dir>/+jobs: /n/claude/<id>/jobs, Claude's background jobs;
+#	         it opens by itself when a job starts and follows them
 #	Done     marks the window clean, so Exit does not call it modified;
 #	         Claude writing again, or your typing, makes it dirty again
 #
 # The session lives while this script holds claude/clone open, as a /net
 # conversation lives while its ctl is open: closing the window ends it.
-# NOTE(k): output is appended at the end; type after ─── you ─── once Claude is
-# done, or the reply lands in the middle of what you type.
+# $claudesrv names the service (default claude), e.g. a test copy of claudefs.
 
 . $PLAN9/lib/acme.rc
 rfork e
+if(~ $#claudesrv 0) claudesrv=claude
 
 switch($#*){
 case 0
@@ -36,12 +41,12 @@ mkfifo $tmp.hold
 
 # 9p rdwr holds clone open, and so the session, until cat reaches the end of
 # the fifo: when acmeevent, which holds its write end, ends with the window.
-{ echo $req; cat $tmp.hold } | 9p rdwr claude/clone >$tmp.id >[2=1] &
+{ echo $req; cat $tmp.hold } | 9p rdwr $claudesrv/clone >$tmp.id >[2=1] &
 
 # Leaving before the loop opened the fifo: open and close it, so cat ends.
 fn sigexit {
 	if(~ $#looping 0) echo -n >$tmp.hold
-	rm -f $tmp.hold $tmp.id
+	rm -rf $tmp.hold $tmp.id $tmp.lock $tmp.chunk $tmp.msg
 }
 
 # clone answers with the id, or 9p rdwr with an error
@@ -59,16 +64,54 @@ if(~ $#id 0){
 	echo Claudewin: `{cat $tmp.id} >[1=2]
 	exit noclone
 }
-dir=`{9p read claude/$id/cwd}
+dir=`{9p read $claudesrv/$id/cwd}
+
+# acme's addr is the window's, not the opener's: the output loop and Send
+# take turns at addr and data.
+fn lock { while(! mkdir $tmp.lock >[2]/dev/null) /bin/sleep 0.02 }
+fn unlock { rmdir $tmp.lock }
+
+# the prompt: the last you marker, which the window keeps. out goes in above
+# the blank line before it; the message is from the line after it to the end.
+above='$-/^─── you ───$/-#1'
+addr='$-/^─── you ───$/+1,$'
 
 newwindow
 winname $dir/+claude
 winctl cleartag
-echo -n ' Send Allow Deny Stop Done /n/claude/'$id'/' | winwrite tag
-9p read claude/$id/out | winwrite body &
+echo -n ' Send Allow Deny Stop Jobs Done /n/claude/'$id'/' | winwrite tag
+{echo; echo '─── you ───'} | winwrite body
+echo -n '$' | winwrite addr
+winctl dot'='addr
 
-# the message: from the line after the last you marker to the end
-addr='$-/^─── you ───$/+1,$'
+# Jobs: <dir>/+jobs shows the jobs file, made the first time it is needed
+# and found by its name after that.
+fn jobs {
+	jw=`{9p read acme/index | awk -v 'n='$dir/+jobs '$6 == n { print $1; exit }'}
+	if(~ $#jw 0){
+		jw=`{9p read acme/new/ctl}
+		jw=$jw(1)
+		echo name $dir/+jobs | 9p write acme/$jw/ctl
+		echo -n ' /n/claude/'$id'/jobs' | 9p write acme/$jw/tag
+	}
+	echo -n , | 9p write acme/$jw/addr
+	9p read $claudesrv/$id/jobs | 9p write acme/$jw/data
+	echo clean | 9p write acme/$jw/ctl
+}
+
+# out, one read at a time (claudefs ends each at a line), into the body above
+# the prompt. A job starting or ending updates +jobs.
+{
+	9p read $claudesrv/$id/out | while(){
+		dd bs'='65536 count'='1 >$tmp.chunk >[2]/dev/null
+		if(! test -s $tmp.chunk) exit
+		lock
+		echo -n $above | winwrite addr
+		winwrite data <$tmp.chunk
+		unlock
+		if(grep -s '^	\[job ' $tmp.chunk) jobs
+	}
+} &
 
 fn event {
 	# $1 origin, $2 type, $9 text, $10 chorded argument (acmeevent(1))
@@ -76,22 +119,26 @@ fn event {
 	case Mx MX
 		switch($9){
 		case Send
+			lock
 			echo -n $addr | winwrite addr
-			msg=`''{winread xdata}
-			words=`{echo $msg}
-			if(! ~ $#words 0){
+			winread xdata >$tmp.msg
+			if(grep -s '[^ 	]' $tmp.msg){
 				echo -n $addr | winwrite addr
 				winwrite data </dev/null	# an empty write deletes the range
-				echo -n $msg | 9p write claude/$id/in
+				unlock
+				9p write $claudesrv/$id/in <$tmp.msg
 			}
+			if not unlock
 		case Allow
-			echo allow | 9p write claude/$id/perm
+			echo allow | 9p write $claudesrv/$id/perm
 		case Deny*
-			echo deny `{echo $9 | sed 's/^Deny//'} $10 | 9p write claude/$id/perm
+			echo deny `{echo $9 | sed 's/^Deny//'} $10 | 9p write $claudesrv/$id/perm
+		case Jobs
+			jobs
 		case Done
 			winctl clean
 		case Stop
-			echo interrupt | 9p write claude/$id/ctl
+			echo interrupt | 9p write $claudesrv/$id/ctl
 		case Del Delete
 			windel sure
 			exit

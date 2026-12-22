@@ -38,7 +38,9 @@ with anything in $PLAN9/bin in any case (Clock ran plan9port's clock).
 `Claudewin` for a new one in the current directory, `Claudewin <id>` to
 resume (right-click an id, e.g. in /n/claude/index). claudefs runs the
 session (`claude -p`, stream-json) and the window shows
-/n/claude/<id>/out. Tag: Send, Allow, Deny [reason], Stop, Done (mark clean). Closing the
+/n/claude/<id>/out. Tag: Send, Allow, Deny [reason], Stop, Jobs (<dir>/+jobs), Done (mark clean).
+You can write below the last ─── you ─── while Claude works; a message
+sent then waits in claudefs for the end of the turn. Closing the
 window ends the session. A Claude running in such a window is an
 ordinary session: it answers in its replies, nothing else to run.
 
@@ -88,7 +90,8 @@ sessions from ~/.claude/projects and runs the open ones, /net style:
     /n/claude/clone        write "resume <id>" | "new <dir>", read the id
     /n/claude/<id>/        live only: ctl (idle|busy|asking; interrupt, kill)
                            in, out (waits at the end), perm (allow, deny),
-                           cwd, title, transcript
+                           jobs (background shells and agents), cwd, title,
+                           transcript
 
 Started by launchd (plan9.claudefs) or systemd. After changing it:
 `go install .` in ~/src/fileseverywhere/claudefs, then

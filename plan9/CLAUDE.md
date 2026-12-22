@@ -42,9 +42,18 @@ far, then the conversation as it goes, between marker lines:
     ─── you ───        the user writes below this
     ─── claude ───     Claude answers below this
 
-Tag commands: Send (the text after the last you marker goes to in),
+The last you marker is the window's own prompt: out is inserted above
+it (acme address `$-/^─── you ───$/-#1`, written to data), so the user
+can write below it while Claude works. The output loop and Send take
+turns at the window's addr with a lock directory, since acme's addr
+belongs to the window, not to the open file.
+
+Tag commands: Send (the text after the last you marker goes to in; sent
+while Claude works, claudefs queues it for the end of the turn),
 Allow / Deny (the waiting permission question; "Deny reason" passes a
-reason to Claude), Stop (interrupt), Done (marks the window clean, so
+reason to Claude), Stop (interrupt), Jobs (<dir>/+jobs shows
+/n/claude/<id>/jobs; it also opens and refreshes itself when out says
+a job started or ended), Done (marks the window clean, so
 Exit does not call it modified; it clears undo). Closing the window ends the
 session: Claudewin holds clone open, as a /net conversation lives while
 its ctl is open. Claudewin reads the window's event file, so acme
@@ -94,7 +103,7 @@ mounts itself on /n/claude (9pfuse):
 
     /n/claude/index        every session on disk, newest first; * = live
     /n/claude/clone        write "resume <id>" or "new <dir>", read the id
-    /n/claude/<id>/        live sessions only: ctl in out perm cwd title transcript
+    /n/claude/<id>/        live sessions only: ctl in out perm jobs cwd title transcript
 
 Old sessions are only lines in index; a directory exists while someone
 holds the session open. After changing the code: `go install .` in
