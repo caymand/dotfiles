@@ -138,8 +138,12 @@ Start it at login like the plumber:
   trees in /n); claudefs makes /n/claude itself.
 - acme shows /n/claude like any directory: right-click /n/claude, then
   index; right-click an id there to open it in Claudewin. macOS needs macFUSE for the mount, and /n in
-  /etc/synthetic.conf (its / is read-only); the launchd plist does not
-  pass -m yet.
+  /etc/synthetic.conf, as / is read-only there: the line `n<TAB>Users/kris/n`
+  makes /n a link to ~/n (`mkdir ~/n`); a reboot, or
+  `/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -t`,
+  creates it. The launchd plist passes -m /n/claude, and a PATH so
+  launchd finds 9pfuse; without /n the mount fails and is logged in
+  /tmp/plan9.claudefs.log, and claudefs runs on.
 
 ## File servers: programs speak 9P
 
@@ -204,8 +208,16 @@ with a plain file.
 ## Plan 9 manual section 5 (9P)
 
 ~/brain/plan9 is a 9P/Plan 9 reading guide with papers in docs/.
-Link its section 5 into plan9port so walk(5), read(5) and so on plumb
-into acme:
+docs/plan9, Plan 9's own documentation, is not in git; fetch it once
+(~/brain/plan9/README.md, "About these files"):
+
+    git clone https://github.com/caymand/brain ~/brain
+    cd ~/brain/plan9
+    git clone --filter=blob:none --sparse https://github.com/plan9foundation/plan9 docs/plan9
+    cd docs/plan9 && git sparse-checkout set sys/doc sys/man && git checkout ed1a9c2
+
+Then link its section 5 into plan9port so walk(5), read(5) and so on
+plumb into acme:
 
     mkdir $PLAN9/man/man5
     ln -s ~/brain/plan9/docs/plan9/sys/man/5/* $PLAN9/man/man5/

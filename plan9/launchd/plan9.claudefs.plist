@@ -7,7 +7,16 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>/Users/kris/go/bin/claudefs</string>
+		<string>-m</string>
+		<string>/n/claude</string>
 	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PLAN9</key>
+		<string>/Users/kris/plan9</string>
+		<key>PATH</key>
+		<string>/Users/kris/bin:/Users/kris/bin/rc:/Users/kris/plan9/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
